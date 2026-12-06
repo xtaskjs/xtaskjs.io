@@ -36,5 +36,4 @@ in the HTML, section links work, and commands and options expand natively via
 JavaScript only enhances the experience.
 
 The production route `/documentation/cli` and its private caching stay
-unchanged. Do not mount the preview in production. Performance measurements
-and the Astro comparison are separate pilot steps.
+unchanged. Do not mount the preview in production. See the [mobile benchmark](./cli-static-benchmark.md) for the Astro comparison.
