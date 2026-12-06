@@ -17,6 +17,8 @@
     "test:e2e": "tsx --test tests/e2e/**/*.test.ts",
     "typecheck": "tsc --noEmit",
     "docs:sync-package-apis": "tsx scripts/sync-package-api-groups.ts",
+    "docs:build-cli-pilot": "tsx scripts/cli-pilot.ts",
+    "docs:preview-cli-pilot": "tsx scripts/preview-cli-pilot.ts",
     "migration:run": "ts-node src/migrate.ts",
     "seeder:run": "ts-node src/migrate.ts",
     "seed:admin": "ts-node src/seed-admin.ts",
