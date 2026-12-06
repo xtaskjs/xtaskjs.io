@@ -12,14 +12,14 @@ import { handlebarsHelpers } from "../src/shared/infrastructure/http/handlebars-
 import { SITE_LOCALES, toHtmlLang } from "../src/shared/infrastructure/internationalization/site-locales";
 import "../src/shared/infrastructure/internationalization/site.internationalization";
 
-import { buildCliPilotAssets } from "./cli-pilot-assets";
+import { buildCliPilotAssets, buildCliPilotIslandAssets, resolveCliPilotOutput } from "./cli-pilot-assets";
 
-export const CLI_PILOT_OUTPUT = path.resolve("dist", "cli-pilot");
+export const CLI_PILOT_OUTPUT = resolveCliPilotOutput();
 
 const staticPathFor = (locale: (typeof SITE_LOCALES)[number]["locale"]): string =>
   `/documentation/cli/${locale}/`;
 
-export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT): Promise<void> {
+export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT, { island = false } = {}): Promise<void> {
   const container = new Container();
   await initializeInternationalizationIntegration(container);
   container.register(DocumentationService, { scope: "singleton" });
@@ -35,12 +35,14 @@ export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT): Promise<void>
   });
 
   const cliPilotAssets = await buildCliPilotAssets(outputDir);
+  const cliPilotIsland = island ? await buildCliPilotIslandAssets(outputDir) : undefined;
   for (const { locale } of SITE_LOCALES) {
     // Only the public view model can enter the artifact. No request or viewer is passed.
     const html = await intl.runWithLocale(locale, () =>
       engine.renderView(path.join(views, "documentation-cli.hbs"), {
         ...documentation.getCliViewModel(),
         cliPilotAssets,
+        cliPilotIsland,
         htmlLang: toHtmlLang(locale),
         localeOptions: SITE_LOCALES.map((option) => ({
           ...option,
@@ -56,8 +58,10 @@ export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT): Promise<void>
 }
 
 if (require.main === module) {
-  buildCliPilot()
-    .then(() => console.log(`CLI pilot generated in ${CLI_PILOT_OUTPUT}`))
+  const island = process.argv.includes("--island");
+  const output = resolveCliPilotOutput(island);
+  buildCliPilot(output, { island })
+    .then(() => console.log(`CLI pilot generated in ${output}`))
     .catch((error: unknown) => {
       console.error(error);
       process.exitCode = 1;

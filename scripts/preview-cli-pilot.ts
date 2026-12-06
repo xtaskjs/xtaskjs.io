@@ -1,13 +1,12 @@
 import "reflect-metadata";
 import express from "express";
-import path from "node:path";
 import { initializeInternationalizationIntegration } from "@xtaskjs/internationalization";
 import { attachInternationalizationRequestState } from "../src/shared/infrastructure/http/internationalization-request.middleware";
 import "../src/shared/infrastructure/internationalization/site.internationalization";
 
-import { isVersionedCliAsset } from "./cli-pilot-assets";
+import { isVersionedCliAsset, resolveCliPilotOutput } from "./cli-pilot-assets";
 
-export async function createCliPilotPreview(output = path.resolve("dist", "cli-pilot")) {
+export async function createCliPilotPreview(output = resolveCliPilotOutput()) {
   await initializeInternationalizationIntegration();
   const app = express();
 
@@ -30,7 +29,7 @@ export async function createCliPilotPreview(output = path.resolve("dist", "cli-p
 }
 
 if (require.main === module) {
-  createCliPilotPreview()
+  createCliPilotPreview(resolveCliPilotOutput(process.argv.includes("--island")))
     .then((app) => {
       app.listen(4173, "127.0.0.1", () => {
         console.log("CLI pilot preview: http://127.0.0.1:4173/documentation/cli");

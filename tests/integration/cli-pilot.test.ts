@@ -26,6 +26,7 @@ test("builds public, localized CLI HTML that is independent of request state", a
       assert.match(main, new RegExp(`id="${section}"`));
     }
     assert.match(main, /href="#install"/);
+    assert.doesNotMatch(html, /data-cli-copy=|cli-island-loader/);
     assert.match(main, /<details[^>]*>[\s\S]*?<summary[\s\S]*?<pre><code>/);
     assert.match(main, /<noscript>[\s\S]*?hreflang="es-ES"[\s\S]*?<\/noscript>/);
     assert.match(html, /npm install -g @xtaskjs\/cli/);
@@ -101,4 +102,30 @@ test("changing bytes updates only the affected asset URL", async (t) => {
   assert.equal(second.logo, first.logo);
   assert.equal(await readFile(path.join(output, first.style), "utf8"), "body{}");
   assert.equal(await readFile(path.join(output, second.style), "utf8"), "body{color:black}");
+});
+
+test("the optional island emits one deferred component and leaves a manual-copy fallback", async (t) => {
+  const output = await mkdtemp(path.join(os.tmpdir(), "xtask-cli-island-"));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  await buildCliPilot(output, { island: true });
+  for (const [locale, title] of [
+    ["en-US", "Copy installation commands"],
+    ["es-ES", "Copiar los comandos de instalación"],
+  ]) {
+    const html = await readFile(path.join(output, "documentation/cli", locale, "index.html"), "utf8");
+    const modules = [...html.matchAll(/<script type="module" src="([^"]+)"/g)];
+    assert.equal(modules.length, 1);
+    const loader = modules[0][1]!;
+    const island = html.match(/data-cli-copy="(\/assets\/cli-copy-install\.[a-f0-9]{64}\.js)"/)?.[1];
+    assert.match(loader, /^\/assets\/cli-island-loader\.[a-f0-9]{64}\.js$/);
+    assert.ok(island);
+    assert.ok(!html.includes(`src="${island}"`));
+    assert.match(html, /data-cli-copy-controls hidden/);
+    assert.ok(html.includes(`<summary>${title}</summary>`));
+    assert.match(html, /<pre><code>npm install -g @xtaskjs\/cli/);
+    for (const url of [loader, island]) {
+      const bytes = await readFile(path.join(output, url));
+      assert.ok(url.includes(createHash("sha256").update(bytes).digest("hex")));
+    }
+  }
 });

@@ -55,10 +55,20 @@
         </div>
         <div class="docs-package-grid">
           {{#each installDocs}}
-            <article class="feature-card docs-package-panel">
+            <article class="feature-card docs-package-panel"{{#if @first}}{{#if @root.cliPilotIsland}} data-cli-copy="{{@root.cliPilotIsland.module}}"{{/if}}{{/if}}>
               <h3>{{title}}</h3>
               <p>{{text}}</p>
               <div class="docs-code-block"><pre><code>{{command}}</code></pre></div>
+              {{#if @first}}{{#if @root.cliPilotIsland}}
+                <details data-cli-copy-panel>
+                  <summary>{{t "site.docs.cli.copyPanel"}}</summary>
+                  <p>{{t "site.docs.cli.copyManually"}}</p>
+                  <div data-cli-copy-controls hidden>
+                    <button class="cta-secondary" type="button" data-cli-copy-button>{{t "site.docs.cli.copyButton"}}</button>
+                    <p role="status" data-cli-copy-status data-success="{{t "site.docs.cli.copySuccess"}}" data-error="{{t "site.docs.cli.copyError"}}"></p>
+                  </div>
+                </details>
+              {{/if}}{{/if}}
             </article>
           {{/each}}
         </div>
@@ -158,6 +168,8 @@
     </div>
   </section>
 </main>
+
+{{#if cliPilotIsland}}<script type="module" src="{{cliPilotIsland.loader}}"></script>{{/if}}
 
 <footer class="global-footer">
   <div class="footer-wrap">

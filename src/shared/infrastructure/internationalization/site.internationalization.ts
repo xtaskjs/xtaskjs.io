@@ -167,6 +167,11 @@ class SiteLocaleCookieResolver {}
           title: "Install, run, and troubleshoot the xtaskjs console client.",
           subtitle:
             "This page covers the xtask console workflow from first install to day-to-day project scaffolding, including create, generate, option reference, and troubleshooting guidance from the upstream repository.",
+          copyPanel: "Copy installation commands",
+          copyManually: "You can also select and copy the commands above.",
+          copyButton: "Copy commands",
+          copySuccess: "Installation commands copied.",
+          copyError: "Could not copy the commands. Select and copy the text above.",
           openInstall: "Open Install",
           openSamples: "Open Samples",
           stats: "{{commands, number}} commands + {{optionGroups, number}} option groups",
@@ -963,6 +968,11 @@ class EnglishSiteLocale {}
           title: "Instala, ejecuta y resuelve problemas del cliente de consola de xtaskjs.",
           subtitle:
             "Esta página cubre el flujo de trabajo de la consola xtask desde la primera instalación hasta el scaffolding diario de proyectos, incluyendo create, generate, la referencia de opciones y la guía de resolución de problemas del repositorio oficial.",
+          copyPanel: "Copiar los comandos de instalación",
+          copyManually: "También puedes seleccionar y copiar los comandos de arriba.",
+          copyButton: "Copiar comandos",
+          copySuccess: "Comandos de instalación copiados.",
+          copyError: "No se pudieron copiar los comandos. Selecciona y copia el texto de arriba.",
           openInstall: "Abrir instalación",
           openSamples: "Abrir ejemplos",
           stats: "{{commands, number}} comandos + {{optionGroups, number}} grupos de opciones",

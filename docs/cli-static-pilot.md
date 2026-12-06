@@ -35,5 +35,23 @@ in the HTML, section links work, and commands and options expand natively via
 `details`/`summary`. A `noscript` language switch remains available on mobile.
 JavaScript only enhances the experience.
 
+## Optional copy-command island (#8)
+
+```sh
+pnpm run docs:build-cli-pilot --island
+pnpm run docs:preview-cli-pilot --island
+```
+
+Open the CLI preview and expand **Copy installation commands** on the first
+installation card. A small loader imports that card's versioned module only
+on the first expansion. There is no page-wide hydration, shared browser
+framework or backend import. The module enhances existing HTML and adds its
+clipboard button only when supported. Manually selecting and copying the
+rendered code works without JavaScript, if the module fails to load, or if
+clipboard permission is denied. The message and controls are localized.
+
+This flag builds into `dist/cli-pilot-island`, leaving the plain pilot and its
+benchmark baseline unchanged. It does not create `@xtaskjs/web`.
+
 The production route `/documentation/cli` and its private caching stay
 unchanged. Do not mount the preview in production. See the [mobile benchmark](./cli-static-benchmark.md) for the Astro comparison.
