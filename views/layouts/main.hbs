@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Questrial&family=Manrope:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="{{#if cliPilotAssets}}{{cliPilotAssets.style}}{{else}}/styles.css{{/if}}" />
   </head>
   <body>
     {{{body}}}
@@ -81,6 +81,6 @@
         </div>
       </div>
     </section>
-    <script src="/nav.js" defer></script>
+    <script src="{{#if cliPilotAssets}}{{cliPilotAssets.script}}{{else}}/nav.js{{/if}}" defer></script>
   </body>
 </html>

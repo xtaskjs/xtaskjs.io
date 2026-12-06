@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { buildCliPilotAssets } from "../../scripts/cli-pilot-assets";
 import { buildCliPilot } from "../../scripts/cli-pilot";
 import { createCliPilotPreview } from "../../scripts/preview-cli-pilot";
 
@@ -19,6 +21,13 @@ test("builds public, localized CLI HTML that is independent of request state", a
   assert.match(es, /<html lang="es">/);
   assert.notEqual(en.match(/<h1>.*<\/h1>/)?.[0], es.match(/<h1>.*<\/h1>/)?.[0]);
   for (const html of [en, es]) {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    for (const section of ["install", "commands", "options", "troubleshooting", "notes"]) {
+      assert.match(main, new RegExp(`id="${section}"`));
+    }
+    assert.match(main, /href="#install"/);
+    assert.match(main, /<details[^>]*>[\s\S]*?<summary[\s\S]*?<pre><code>/);
+    assert.match(main, /<noscript>[\s\S]*?hreflang="es-ES"[\s\S]*?<\/noscript>/);
     assert.match(html, /npm install -g @xtaskjs\/cli/);
     assert.doesNotMatch(html, /site\.docs\.cli\.|nav-user-chip|action="\/logout"/);
     assert.match(html, /href="\/documentation\/cli\/en-US\/"[^>]*hreflang="en-US"/);
@@ -55,12 +64,41 @@ test("builds public, localized CLI HTML that is independent of request state", a
     });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("set-cookie"), null);
-    assert.match(response.headers.get("cache-control") ?? "", /^public\b/);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=0, must-revalidate");
     assert.equal(await response.text(), html);
   }
-  for (const file of ["styles.css", "nav.js", "logo.svg"]) {
-    const response = await fetch(`${origin}/${file}`);
+  for (const [name, ext] of [["styles", "css"], ["nav", "js"], ["logo", "svg"]]) {
+    const asset = en.match(new RegExp(`"/assets/${name}\\.[a-f0-9]{64}\\.${ext}"`))?.[0]?.slice(1, -1);
+    assert.ok(asset);
+    assert.ok(es.includes(`"${asset}"`));
+    const response = await fetch(`${origin}${asset}`);
     assert.equal(response.status, 200);
-    await response.arrayBuffer();
+    assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    const hash = createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");
+    assert.equal(asset, `/assets/${name}.${hash}.${ext}`);
   }
+  await writeFile(path.join(output, "assets/styles.css"), "body{}");
+  const unversioned = await fetch(`${origin}/assets/styles.css`);
+  assert.equal(unversioned.status, 200);
+  assert.equal(unversioned.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+  await unversioned.arrayBuffer();
+});
+
+test("changing bytes updates only the affected asset URL", async (t) => {
+  const output = await mkdtemp(path.join(os.tmpdir(), "xtask-cli-versioned-"));
+  const source = await mkdtemp(path.join(os.tmpdir(), "xtask-cli-sources-"));
+  t.after(() => Promise.all([output, source].map((directory) => rm(directory, { recursive: true, force: true }))));
+  await writeFile(path.join(source, "styles.css"), "body{}");
+  await writeFile(path.join(source, "nav.js"), "");
+  await writeFile(path.join(source, "logo.svg"), "<svg/>");
+  const first = await buildCliPilotAssets(output, source);
+  assert.deepEqual(await buildCliPilotAssets(output, source), first);
+
+  await writeFile(path.join(source, "styles.css"), "body{color:black}");
+  const second = await buildCliPilotAssets(output, source);
+  assert.notEqual(second.style, first.style);
+  assert.equal(second.script, first.script);
+  assert.equal(second.logo, first.logo);
+  assert.equal(await readFile(path.join(output, first.style), "utf8"), "body{}");
+  assert.equal(await readFile(path.join(output, second.style), "utf8"), "body{color:black}");
 });

@@ -8,7 +8,7 @@
   <header class="site-header">
     <div class="nav-wrap">
       <a href="/" class="brand-link" aria-label="xTaskjs home">
-        <img src="/logo.svg" alt="xTaskjs logo" class="nav-logo" />
+        <img src="{{#if cliPilotAssets}}{{cliPilotAssets.logo}}{{else}}/logo.svg{{/if}}" alt="xTaskjs logo" class="nav-logo" />
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="/#why">{{t "site.header.why"}}</a>

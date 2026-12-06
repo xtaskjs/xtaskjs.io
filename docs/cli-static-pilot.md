@@ -24,6 +24,17 @@ server-rendered route. It does not start the application, load sessions
 or require PostgreSQL or Redis. Only signed-out navigation is rendered.
 No personalized account HTML is generated or eligible for a shared cache.
 
+The pilot puts CSS, JS and the logo under `/assets/` with a SHA-256
+fingerprint in each filename. The preview serves only these versioned
+files with `Cache-Control: public, max-age=31536000, immutable`. Localized HTML
+must revalidate, and the negotiation redirect remains private and uncacheable.
+On a static host, apply the same split; do not make HTML immutable.
+
+With JavaScript disabled, installation instructions and examples are already
+in the HTML, section links work, and commands and options expand natively via
+`details`/`summary`. A `noscript` language switch remains available on mobile.
+JavaScript only enhances the experience.
+
 The production route `/documentation/cli` and its private caching stay
 unchanged. Do not mount the preview in production. Performance measurements
 and the Astro comparison are separate pilot steps.

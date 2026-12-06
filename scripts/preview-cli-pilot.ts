@@ -5,6 +5,8 @@ import { initializeInternationalizationIntegration } from "@xtaskjs/internationa
 import { attachInternationalizationRequestState } from "../src/shared/infrastructure/http/internationalization-request.middleware";
 import "../src/shared/infrastructure/internationalization/site.internationalization";
 
+import { isVersionedCliAsset } from "./cli-pilot-assets";
+
 export async function createCliPilotPreview(output = path.resolve("dist", "cli-pilot")) {
   await initializeInternationalizationIntegration();
   const app = express();
@@ -17,7 +19,13 @@ export async function createCliPilotPreview(output = path.resolve("dist", "cli-p
   }, (_request, response) => {
     response.redirect(`/documentation/cli/${response.locals.currentLocale}/`);
   });
-  app.use(express.static(output));
+  app.use(express.static(output, {
+    setHeaders(response, filePath) {
+      response.setHeader("Cache-Control", isVersionedCliAsset(output, filePath)
+        ? "public, max-age=31536000, immutable"
+        : "public, max-age=0, must-revalidate");
+    },
+  }));
   return app;
 }
 

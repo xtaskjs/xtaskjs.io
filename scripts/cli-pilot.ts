@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Container } from "@xtaskjs/core";
 import {
@@ -11,6 +11,8 @@ import { DocumentationService } from "../src/documentation/application/documenta
 import { handlebarsHelpers } from "../src/shared/infrastructure/http/handlebars-helpers";
 import { SITE_LOCALES, toHtmlLang } from "../src/shared/infrastructure/internationalization/site-locales";
 import "../src/shared/infrastructure/internationalization/site.internationalization";
+
+import { buildCliPilotAssets } from "./cli-pilot-assets";
 
 export const CLI_PILOT_OUTPUT = path.resolve("dist", "cli-pilot");
 
@@ -32,11 +34,13 @@ export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT): Promise<void>
     helpers: handlebarsHelpers,
   });
 
+  const cliPilotAssets = await buildCliPilotAssets(outputDir);
   for (const { locale } of SITE_LOCALES) {
     // Only the public view model can enter the artifact. No request or viewer is passed.
     const html = await intl.runWithLocale(locale, () =>
       engine.renderView(path.join(views, "documentation-cli.hbs"), {
         ...documentation.getCliViewModel(),
+        cliPilotAssets,
         htmlLang: toHtmlLang(locale),
         localeOptions: SITE_LOCALES.map((option) => ({
           ...option,
@@ -48,10 +52,6 @@ export async function buildCliPilot(outputDir = CLI_PILOT_OUTPUT): Promise<void>
     const directory = path.join(outputDir, "documentation", "cli", locale);
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, "index.html"), html);
-  }
-
-  for (const file of ["styles.css", "nav.js", "logo.svg"]) {
-    await copyFile(path.join("public", file), path.join(outputDir, file));
   }
 }
 

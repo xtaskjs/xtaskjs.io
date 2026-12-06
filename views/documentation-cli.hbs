@@ -1,6 +1,15 @@
 {{> site-header viewer=viewer}}
 
 <main class="spring-like-home docs-home">
+  {{#if cliPilotAssets}}
+    <noscript>
+      <nav class="language-switcher" aria-label="{{t "site.header.languageLabel"}}">
+        {{#each localeOptions}}
+          <a class="language-chip{{#if isCurrent}} language-chip-active{{/if}}" href="{{href}}" hreflang="{{locale}}">{{label}}</a>
+        {{/each}}
+      </nav>
+    </noscript>
+  {{/if}}
   <section class="docs-hero">
     <div class="hero-copy docs-hero-copy">
       <p class="eyebrow">{{t "site.docs.cli.eyebrow"}}</p>
@@ -153,7 +162,7 @@
 <footer class="global-footer">
   <div class="footer-wrap">
     <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
+      <img src="{{#if cliPilotAssets}}{{cliPilotAssets.logo}}{{else}}/logo.svg{{/if}}" alt="xTaskjs logo" class="footer-brand-logo" />
       <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
     </a>
   </div>
