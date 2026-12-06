@@ -22,7 +22,7 @@
     "migration:run": "ts-node src/migrate.ts",
     "seeder:run": "ts-node src/migrate.ts",
     "seed:admin": "ts-node src/seed-admin.ts",
-    "migration:generate": "typeorm-ts-node-commonjs -d src/data-source.ts migration:generate src/migrations/Migration",
+    "migration:generate": "typeorm-ts-node-commonjs -d scripts/migration-data-source.ts migration:generate",
     "docker:up": "docker compose up --build || docker-compose up --build",
     "docker:up:preprod": "NODE_ENV=preproduction MAIL_PREPROD_SANDBOX=true docker compose --profile preprod up --build || NODE_ENV=preproduction MAIL_PREPROD_SANDBOX=true docker-compose --profile preprod up --build",
     "docker:up:https": "docker compose --profile https up -d --build",

@@ -36,7 +36,10 @@ export const generatedPackageApiGroups: Readonly<Record<string, readonly { reado
         "HttpViewResult",
         "view",
         "NodeHttpAdapter",
-        "FastifyAdapter"
+        "FastifyAdapter",
+        "HttpClientIdentity",
+        "HttpClientIdentityOptions",
+        "resolveHttpClientIdentity"
       ]
     }
   ],
@@ -89,7 +92,9 @@ export const generatedPackageApiGroups: Readonly<Record<string, readonly { reado
         "ExpressAdapter",
         "view",
         "HttpAdapter",
-        "HttpRequestHandler"
+        "HttpRequestHandler",
+        "trustedHtml",
+        "TrustedHtml"
       ]
     },
     {
@@ -121,7 +126,9 @@ export const generatedPackageApiGroups: Readonly<Record<string, readonly { reado
         "FastifyAdapter",
         "view",
         "HttpAdapter",
-        "HttpRequestHandler"
+        "HttpRequestHandler",
+        "trustedHtml",
+        "TrustedHtml"
       ]
     },
     {

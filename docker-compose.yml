@@ -93,7 +93,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-xtask}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xtask}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT_MAPPING:-5432:5432}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -107,7 +107,7 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT_MAPPING:-6379:6379}"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -119,8 +119,8 @@ services:
     image: mailhog/mailhog:v1.0.1
     profiles: ["preprod"]
     ports:
-      - "${MAILHOG_SMTP_PORT:-1025}:1025"
-      - "${MAILHOG_UI_PORT:-8025}:8025"
+      - "${MAILHOG_SMTP_MAPPING:-${MAILHOG_SMTP_PORT:-1025}:1025}"
+      - "${MAILHOG_UI_MAPPING:-${MAILHOG_UI_PORT:-8025}:8025}"
     restart: unless-stopped
 
 volumes:

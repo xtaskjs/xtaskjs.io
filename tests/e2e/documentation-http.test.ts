@@ -503,6 +503,39 @@ test("documentation package detail page renders generated API groups over HTTP",
   assert.match(html, /Bootstrap and app/);
   assert.match(html, /CreateApplication/);
   assert.match(html, /DI and components/);
+  assert.match(html, /id="package-migration"/);
+  assert.match(html, /request.clientIdentity/);
+  assert.match(html, /resolveHttpClientIdentity/);
+
+  for (const [locale, title] of [
+    ["en-US", "Before upgrading to xTaskJS 1.0.0"],
+    ["es-ES", "Antes de actualizar a xTaskJS 1.0.0"],
+  ]) {
+    const docs = await fetch(`${app.publicUrl}/documentation`, {
+      headers: { "accept-language": locale },
+    });
+    assert.equal(docs.status, 200);
+    const docsHtml = await docs.text();
+    assert.ok(docsHtml.includes(title));
+    assert.match(docsHtml, /id="upgrade"/);
+    assert.ok(docsHtml.includes("https://github.com/xtaskjs/xtask/releases/tag/release/v1.0.0"));
+    const releaseSection = docsHtml.match(/<section[^>]*id="upgrade"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.equal((releaseSection.match(/class="project-card project-package-card docs-package-card docs-release-card"/g) ?? []).length, 9);
+    assert.ok(releaseSection.includes("<h3>@xtaskjs/fastify-http</h3>"));
+    assert.ok(releaseSection.includes('class="stack project-version-chip">v2.0.0</span>'));
+    assert.ok(releaseSection.includes('href="/documentation/packages/fastify-http"'));
+  }
+
+  const fastifyDocs = await fetch(`${app.publicUrl}/documentation/packages/fastify-http`, {
+    headers: { "accept-language": "es-ES" },
+  });
+  assert.equal(fastifyDocs.status, 200);
+  const fastifyHtml = await fastifyDocs.text();
+  assert.match(fastifyHtml, /Compatibilidad y migración/);
+  assert.match(fastifyHtml, /staticFiles\.urlPrefix/);
+  assert.match(fastifyHtml, /trustedHtml/);
+  assert.match(fastifyHtml, /sample-15-fastify_http_cache_web_app/);
+
   const home = await fetch(app.publicUrl, { headers: { "accept-language": "en-US" } });
   assert.equal(home.status, 200);
   assert.match(await home.text(), /href="https:\/\/github\.com\/xtaskjs\/xtask\/releases">GitHub releases/);

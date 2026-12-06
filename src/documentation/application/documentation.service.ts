@@ -17,6 +17,7 @@ import {
   localizeSampleDocs,
   localizeStringList,
 } from "./documentation-localization";
+import { getDocumentationRelease } from "./documentation-release";
 import { generatedPackageApiGroups } from "./generated-package-api-groups";
 
 type DocsPage = {
@@ -150,6 +151,7 @@ export type DocumentationHubViewModel = DocumentationViewModel & {
   readonly decoratorCount: number;
   readonly highlights: readonly DocsHighlight[];
   readonly featuredPages: readonly DocsPage[];
+  readonly release: ReturnType<typeof getDocumentationRelease>;
   readonly quickStart: {
     readonly install: string;
     readonly bootstrap: string;
@@ -198,6 +200,10 @@ export type DocumentationPackageDetailViewModel = DocumentationViewModel & {
   readonly sampleLinks: readonly PackageNavigationLink[];
   readonly relatedPackages: readonly PackageSummaryCard[];
   readonly apiGroups: readonly PackageApiGroup[];
+  readonly releaseNote?: ReturnType<typeof getDocumentationRelease>["packages"][number] & {
+    readonly heading: string;
+    readonly guideLabel: string;
+  };
 };
 
 export type DocumentationSamplesViewModel = DocumentationViewModel & {
@@ -489,7 +495,7 @@ const packageDocs: readonly PackageDoc[] = [
     tagline: "Express adapter with static assets and template engine integration.",
     purpose:
       "The Express adapter translates framework routes into Express request handling. It adds static files, template engines, and JSON or rendered-view responses without changing controller code.",
-    install: "npm install @xtaskjs/express-http express reflect-metadata",
+    install: "npm install @xtaskjs/core @xtaskjs/express-http express@^5.3.0 reflect-metadata",
     features: [
       "Wraps an existing Express application instance.",
       "Supports native Express view engines such as Handlebars.",
@@ -512,7 +518,9 @@ const packageDocs: readonly PackageDoc[] = [
       "expressApp.use(express.json());",
       "",
       "await CreateApplication({",
-      "  adapter: new ExpressAdapter(expressApp),",
+      "  adapter: new ExpressAdapter(expressApp, {",
+      '    templateEngine: { views: { home: "home.html" } },',
+      "  }),",
       "  autoListen: true,",
       '  server: { host: "127.0.0.1", port: 3000 },',
       "});",
@@ -526,7 +534,7 @@ const packageDocs: readonly PackageDoc[] = [
     tagline: "Fastify adapter for the same controller model used by core and Express.",
     purpose:
       "Fastify support mirrors Express support but keeps Fastify-specific serving, view rendering, and static file behavior behind the same framework contracts.",
-    install: "npm install @xtaskjs/fastify-http fastify reflect-metadata",
+    install: "npm install @xtaskjs/core @xtaskjs/fastify-http fastify@^5.12.2 reflect-metadata",
     features: [
       "Wraps a Fastify instance and exposes the shared xtask HTTP adapter contract.",
       "Supports static assets and file-template rendering.",
@@ -537,9 +545,10 @@ const packageDocs: readonly PackageDoc[] = [
       "Selected explicitly with new FastifyAdapter(fastifyApp).",
       "Good fit when you want Fastify performance but keep xtask decorators and DI.",
     ],
-    sample: "03-fastify_app and 04-typeorm_app",
+    sample: "03-fastify_app and 15-fastify_http_cache_web_app",
     exampleTitle: "Fastify bootstrap",
     exampleCode: [
+      'import { resolve } from "node:path";',
       'import fastify from "fastify";',
       'import { CreateApplication } from "@xtaskjs/core";',
       'import { FastifyAdapter } from "@xtaskjs/fastify-http";',
@@ -547,7 +556,13 @@ const packageDocs: readonly PackageDoc[] = [
       "const fastifyApp = fastify({ logger: true });",
       "",
       "await CreateApplication({",
-      "  adapter: new FastifyAdapter(fastifyApp),",
+      "  adapter: new FastifyAdapter(fastifyApp, {",
+      '    templateEngine: { views: { home: "home.html" } },',
+      "    staticFiles: {",
+      '      publicPath: resolve("public"),',
+      '      urlPrefix: "/assets",',
+      "    },",
+      "  }),",
       "  autoListen: true,",
       '  server: { host: "127.0.0.1", port: 3000 },',
       "});",
@@ -5518,6 +5533,7 @@ export class DocumentationService {
 
     return {
       ...baseViewModel,
+      release: getDocumentationRelease(locale),
       packageCount: packageDocs.length,
       sampleCount: sampleDocs.length,
       decoratorCount,
@@ -5717,6 +5733,8 @@ export class DocumentationService {
     }
 
     const localizedDeepDive = localizePackageDeepDive(locale, packageDeepDive);
+    const release = getDocumentationRelease(locale);
+    const change = release.packages.find((entry) => entry.slug === slug);
 
     return {
       ...this.getBaseViewModel(`/documentation/packages/${slug}`),
@@ -5724,6 +5742,7 @@ export class DocumentationService {
         ...packageDoc,
         ...localizedDeepDive,
       },
+      releaseNote: change && { ...change, heading: release.packageTitle, guideLabel: release.allPackages },
       packageRepoUrl: `https://github.com/xtaskjs/xtask/tree/main/${packageDoc.path}`,
       sampleLinks: splitSampleCoverage(packageDoc.sample).map((sampleName) => ({
         name: sampleName,

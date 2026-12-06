@@ -242,7 +242,7 @@
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 640) {
+    if (window.getComputedStyle(toggle).display === "none") {
       closeMenu();
     }
   });

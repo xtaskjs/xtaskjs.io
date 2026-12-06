@@ -67,6 +67,16 @@
     </aside>
 
     <div class="docs-content">
+      {{#if releaseNote}}
+        <section class="section docs-section" id="package-migration">
+          <article class="feature-card">
+            <h2>{{releaseNote.heading}} · {{releaseNote.version}}</h2>
+            <p>{{releaseNote.text}}</p>
+            <a href="/documentation#upgrade">{{releaseNote.guideLabel}}</a>
+          </article>
+        </section>
+      {{/if}}
+
       <section class="section docs-section" id="package-runtime">
         <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-runtime" open>
           <summary class="docs-disclosure-summary">

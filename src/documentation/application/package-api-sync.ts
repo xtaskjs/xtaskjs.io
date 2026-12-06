@@ -46,7 +46,7 @@ export const packageSpecs: Readonly<Record<string, PackageSpec>> = {
       {
         title: "HTTP primitives",
         sourcePath: "packages/core/src/http",
-        preferredExports: ["HttpAdapter", "HttpRequestLike", "HttpResponseLike", "HttpViewResult", "view", "NodeHttpAdapter", "FastifyAdapter"],
+        preferredExports: ["HttpAdapter", "HttpRequestLike", "HttpResponseLike", "HttpViewResult", "view", "NodeHttpAdapter", "FastifyAdapter", "HttpClientIdentity", "HttpClientIdentityOptions", "resolveHttpClientIdentity"],
       },
     ],
   },
@@ -90,7 +90,7 @@ export const packageSpecs: Readonly<Record<string, PackageSpec>> = {
       {
         title: "Adapter runtime",
         sourcePath: "packages/express-http/src",
-        preferredExports: ["ExpressAdapter", "view", "HttpAdapter", "HttpRequestHandler"],
+        preferredExports: ["ExpressAdapter", "view", "HttpAdapter", "HttpRequestHandler", "trustedHtml", "TrustedHtml"],
       },
       {
         title: "Request and response types",
@@ -110,7 +110,7 @@ export const packageSpecs: Readonly<Record<string, PackageSpec>> = {
       {
         title: "Adapter runtime",
         sourcePath: "packages/fastify-http/src",
-        preferredExports: ["FastifyAdapter", "view", "HttpAdapter", "HttpRequestHandler"],
+        preferredExports: ["FastifyAdapter", "view", "HttpAdapter", "HttpRequestHandler", "trustedHtml", "TrustedHtml"],
       },
       {
         title: "Request and response types",

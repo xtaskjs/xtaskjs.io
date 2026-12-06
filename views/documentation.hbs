@@ -1,6 +1,6 @@
 {{> site-header viewer=viewer}}
 
-<main class="spring-like-home docs-home">
+<main class="spring-like-home docs-home docs-hub">
   <section class="docs-hero" id="overview">
     <div class="hero-copy docs-hero-copy">
       <p class="eyebrow">{{t "site.docs.hub.eyebrow"}}</p>
@@ -33,6 +33,7 @@
       <div class="docs-sidebar-focus">
         <p class="eyebrow">{{t "site.docs.hub.onThisPage"}}</p>
         <nav class="docs-sidebar-nav docs-sidebar-nav-featured" aria-label="{{t "site.docs.hub.onThisPage"}}">
+          <a href="#upgrade">{{release.title}}</a>
           <a href="#quick-start">{{t "site.docs.hub.quickStartTitle"}}</a>
           <a href="#cli-flow">{{t "site.docs.hub.cliFlowTitle"}}</a>
           <a href="#sections">{{t "site.docs.hub.sectionsTitle"}}</a>
@@ -46,6 +47,26 @@
     </aside>
 
     <div class="docs-content">
+      <section class="section docs-section" id="upgrade">
+        <div class="docs-section-heading">
+          <h2>{{release.title}}</h2>
+          <p>{{release.intro}} <a href="{{release.url}}">{{release.notes}}</a></p>
+        </div>
+        <div class="docs-package-grid">
+          {{#each release.packages}}
+            <article class="project-card project-package-card docs-package-card docs-release-card">
+              <div class="project-card-heading">
+                <h3>{{name}}</h3>
+                <span class="stack project-version-chip">v{{version}}</span>
+              </div>
+              <p class="docs-release-card-topic">{{title}}</p>
+              <p class="docs-package-purpose">{{text}}</p>
+              <a href="{{href}}" class="cta-secondary inline-btn docs-package-index-link" aria-label="{{t "site.docs.packages.openPackage"}}: {{name}}">{{t "site.docs.packages.openPackage"}}</a>
+            </article>
+          {{/each}}
+        </div>
+      </section>
+
       <section class="section docs-section" id="quick-start">
         <div class="docs-section-heading">
           <p class="eyebrow">{{t "site.docs.hub.quickStartEyebrow"}}</p>

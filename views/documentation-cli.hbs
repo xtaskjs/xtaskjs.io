@@ -1,6 +1,6 @@
 {{> site-header viewer=viewer}}
 
-<main class="spring-like-home docs-home">
+<main class="spring-like-home docs-home docs-cli-home">
   {{#if cliPilotAssets}}
     <noscript>
       <nav class="language-switcher" aria-label="{{t "site.header.languageLabel"}}">
@@ -79,7 +79,7 @@
           <p class="eyebrow">{{t "site.docs.cli.commandsEyebrow"}}</p>
           <h2>{{t "site.docs.cli.commandsTitle"}}</h2>
         </div>
-        <div class="docs-package-grid">
+        <div class="docs-cli-disclosures">
           {{#each commands}}
             <details class="feature-card docs-decorator-card docs-disclosure-card" data-disclosure-key="cli-command-{{name}}"{{#if @first}} open{{/if}}>
               <summary class="docs-disclosure-summary">
@@ -113,7 +113,7 @@
           <p class="eyebrow">{{t "site.docs.cli.optionsEyebrow"}}</p>
           <h2>{{t "site.docs.cli.optionsTitle"}}</h2>
         </div>
-        <div class="docs-api-grid">
+        <div class="docs-cli-disclosures">
           {{#each optionGroups}}
             <details class="feature-card docs-api-card docs-disclosure-card" data-disclosure-key="cli-options-{{title}}"{{#if @first}} open{{/if}}>
               <summary class="docs-disclosure-summary">
