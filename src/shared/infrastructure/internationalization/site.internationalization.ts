@@ -390,6 +390,7 @@ class SiteLocaleCookieResolver {}
           "Compose HTTP delivery, CQRS, event-driven workflows, queue consumers, realtime gateways, and server-rendered views without leaving the same framework runtime.",
         quickStart: "Quick Start",
         exploreGithub: "Explore on GitHub",
+        releases: "GitHub releases",
         signalsAria: "Home page feature highlights",
         signals: {
           one: "Adapter-portable HTTP",
@@ -1191,6 +1192,7 @@ class EnglishSiteLocale {}
           "Compón entrega HTTP, CQRS, flujos dirigidos por eventos, consumidores de colas, gateways realtime y vistas renderizadas desde el mismo runtime del framework.",
         quickStart: "Inicio rápido",
         exploreGithub: "Explorar en GitHub",
+        releases: "Versiones en GitHub",
         signalsAria: "Aspectos destacados de la portada",
         signals: {
           one: "HTTP portable entre adaptadores",

@@ -8,6 +8,7 @@ import { toNewsViewModel } from "../../../shared/infrastructure/http/view-helper
 import { SessionViewService } from "../../../auth/application/session-view.service";
 import { NpmPackageCatalogService } from "../../../packages/application/npm-package-catalog.service";
 import type { News } from "../../domain/news";
+import { FRAMEWORK_RELEASES_URL, GitHubReleaseService } from "../../../packages/application/github-release.service";
 
 @Service()
 @Controller()
@@ -21,15 +22,24 @@ export class PublicSiteController {
   @AutoWired({ qualifier: NpmPackageCatalogService.name })
   private readonly npmPackageCatalogService!: NpmPackageCatalogService;
 
+  @AutoWired({ qualifier: GitHubReleaseService.name })
+  private readonly githubReleaseService!: GitHubReleaseService;
+
   @Get("/")
   async home(req: Request, res: Response): Promise<ReturnType<typeof view>> {
-    const latestNews = await this.queryBus.execute<News[]>(new GetLatestPublishedNewsQuery(3));
-    const projectPackages = await this.npmPackageCatalogService.listPublishedPackages();
+    const [latestNews, projectPackages, frameworkReleaseVersion, viewer] = await Promise.all([
+      this.queryBus.execute<News[]>(new GetLatestPublishedNewsQuery(3)),
+      this.npmPackageCatalogService.listPublishedPackages(),
+      this.githubReleaseService.latestVersion(),
+      this.sessionViewService.getViewer(req, res),
+    ]);
 
     return view("home", {
       titleKey: "site.home.metaTitle",
-      viewer: await this.sessionViewService.getViewer(req, res),
+      viewer,
       projectPackages,
+      frameworkReleaseVersion,
+      frameworkReleasesUrl: FRAMEWORK_RELEASES_URL,
       latestNews: latestNews.map((entry) => toNewsViewModel(entry)),
     });
   }

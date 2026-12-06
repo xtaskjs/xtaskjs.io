@@ -503,6 +503,12 @@ test("documentation package detail page renders generated API groups over HTTP",
   assert.match(html, /Bootstrap and app/);
   assert.match(html, /CreateApplication/);
   assert.match(html, /DI and components/);
+  const home = await fetch(app.publicUrl, { headers: { "accept-language": "en-US" } });
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /href="https:\/\/github\.com\/xtaskjs\/xtask\/releases">GitHub releases/);
+  const spanish = await fetch(app.publicUrl, { headers: { "accept-language": "es-ES" } });
+  assert.equal(spanish.status, 200);
+  assert.match(await spanish.text(), /href="https:\/\/github\.com\/xtaskjs\/xtask\/releases">Versiones en GitHub/);
   assert.doesNotMatch(app.output(), /Failed to start server:/);
 });
 
