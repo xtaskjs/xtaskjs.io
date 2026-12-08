@@ -1,4 +1,36 @@
 (() => {
+  const releaseBanner = document.querySelector("[data-release-announcement]");
+  const releaseVersion = releaseBanner?.dataset.releaseAnnouncement;
+  const releaseDismiss = releaseBanner?.querySelector("[data-release-dismiss]");
+  if (releaseBanner && releaseVersion && releaseDismiss) {
+    const key = "xtask-dismissed-release";
+    let dismissedHere = false;
+    const syncAnnouncement = () => {
+      let dismissed = dismissedHere;
+      try {
+        dismissed ||= window.localStorage.getItem(key) === releaseVersion;
+      } catch {
+        // The close button still works for this page if storage is blocked.
+      }
+      releaseBanner.hidden = dismissed;
+    };
+    releaseDismiss.addEventListener("click", () => {
+      dismissedHere = true;
+      try {
+        window.localStorage.setItem(key, releaseVersion);
+      } catch {
+        // Do not block dismissal.
+      }
+      syncAnnouncement();
+      document.querySelector(".brand-link")?.focus({ preventScroll: true });
+    });
+    syncAnnouncement();
+    window.addEventListener("pageshow", syncAnnouncement);
+    window.addEventListener("storage", (event) => {
+      if (event.key === key || event.key === null) syncAnnouncement();
+    });
+  }
+
   const themeStorageKey = "xtask-theme";
   const cookieConsentStorageKey = "xtask-cookie-consent";
   const acceptedCookieConsentValue = "accepted";

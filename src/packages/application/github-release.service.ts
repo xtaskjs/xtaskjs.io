@@ -37,19 +37,21 @@ export function createLatestReleaseReader(request: typeof fetch = fetch, now = D
     return version;
   };
 
-  return (): Promise<string | null> => {
+  return (waitForInitialRelease = true): Promise<string | null> => {
     if (now() >= nextCheck && !refresh) {
       refresh = fetchLatest().finally(() => { refresh = undefined; });
     }
-    return version !== null ? Promise.resolve(version) : refresh ?? Promise.resolve(null);
+    return version !== null || !waitForInitialRelease
+      ? Promise.resolve(version)
+      : refresh ?? Promise.resolve(null);
   };
 }
 
+export const readLatestFrameworkVersion = createLatestReleaseReader();
+
 @Service()
 export class GitHubReleaseService {
-  private readonly readVersion = createLatestReleaseReader();
-
   latestVersion(): Promise<string | null> {
-    return this.readVersion();
+    return readLatestFrameworkVersion();
   }
 }

@@ -59,18 +59,28 @@ const packages = [
   },
 ] as const;
 
+const updates110 = [
+  ["bots", "2.0.0", "Update the optional Slack (4.7.3+) and Baileys (6.7.24+) peer dependencies and refresh your lockfile.", "Actualiza las dependencias opcionales de Slack (4.7.3 o posterior) y Baileys (6.7.24 o posterior) y regenera tu lockfile."],
+  ["fastify-http", "3.0.0", "Dedicated static mounts now limit requests by default. Review the limit if the app sits behind a proxy or CDN.", "Los prefijos dedicados a archivos estáticos limitan las peticiones por defecto. Revisa el límite si la aplicación está detrás de un proxy o una CDN."],
+  ["internationalization", "1.0.31", "Improves locale normalization, fallback and translation placeholder handling.", "Mejora la normalización de idiomas, el idioma de respaldo y el tratamiento de marcadores de traducción."],
+  ["queues", "1.0.29", "Redacts broker credentials in hooks and improves MQTT topic prefix handling.", "Oculta las credenciales del broker en los hooks y mejora el tratamiento de prefijos MQTT."],
+  ["security", "1.0.35", "Hardens the parsing of Bearer authorization headers.", "Refuerza la validación de las cabeceras de autorización Bearer."],
+] as const;
+
 export function getDocumentationRelease(locale: string) {
   const language = /^es(?:-|$)/i.test(locale) ? "es" : "en";
   const labels = language === "es"
     ? {
-        title: `Antes de actualizar a xTaskJS ${releaseVersion}`,
+        title: "Guía de actualización de xTaskJS",
+        legacyTitle: `Antes de actualizar a xTaskJS ${releaseVersion}`,
         intro: "Esta es la versión global. Cada paquete conserva su propia versión en npm.",
         notes: "Ver notas de la versión en GitHub",
         packageTitle: "Compatibilidad y migración",
         allPackages: "Ver todos los cambios de la versión",
       }
     : {
-        title: `Before upgrading to xTaskJS ${releaseVersion}`,
+        title: "xTaskJS upgrade guide",
+        legacyTitle: `Before upgrading to xTaskJS ${releaseVersion}`,
         intro: "This is the global release. Each package keeps its own npm version.",
         notes: "Read the release notes on GitHub",
         packageTitle: "Compatibility and migration",
@@ -81,6 +91,16 @@ export function getDocumentationRelease(locale: string) {
     ...labels,
     version: releaseVersion,
     url: releaseUrl,
+    update: {
+      title: language === "es" ? "Novedades de xTaskJS 1.1.0" : "What’s new in xTaskJS 1.1.0",
+      url: "https://github.com/xtaskjs/xtask/releases/tag/release/v1.1.0",
+      packages: updates110.map(([slug, version, en, es]) => ({
+        name: `@xtaskjs/${slug}`,
+        href: `/documentation/packages/${slug}`,
+        version,
+        text: language === "es" ? es : en,
+      })),
+    },
     packages: packages.map((entry) => ({
       slug: entry.slug,
       name: `@xtaskjs/${entry.slug}`,

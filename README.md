@@ -37,6 +37,8 @@ El build de la imagen comprueba los tipos con `pnpm run typecheck`. En el conten
 
 ## Base de datos y HTTPS
 
+Con Docker Compose V2, si lectura y escritura comparten PostgreSQL, configura solo `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD`: la conexión de lectura los hereda cuando no hay valores específicos. Si usas una réplica, configura `READ_POSTGRES_HOST` y cualquier `READ_POSTGRES_*` que difiera. Elimina las asignaciones antiguas de lectura que ya no uses; tienen prioridad. En `.env`, encierra entre comillas simples una contraseña que lleve un `$` literal. Cambiar estas variables no cambia la contraseña guardada en un volumen PostgreSQL ya inicializado.
+
 `db-migrate`, `db-seed` y `db-seed-admin` requieren `CONFIRM=db`. Comprueba **qué base de datos** apunta tu entorno. `db-migrate` y `db-seed` invocan el mismo ciclo de migraciones y seeders, que también se ejecuta al arrancar la web.
 
 ```bash

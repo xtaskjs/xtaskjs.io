@@ -42,3 +42,18 @@ test("stale verified release survives a GitHub outage and recovers after retry d
   await new Promise<void>((done) => setImmediate(done));
   assert.equal(await read(), "1.1.0");
 });
+
+test("the shared header can read the cache without waiting for a cold lookup", async () => {
+  let complete!: (reply: Response) => void;
+  let calls = 0;
+  const read = createLatestReleaseReader(() => {
+    calls++;
+    return new Promise((resolve) => { complete = resolve; });
+  });
+  assert.equal(await read(false), null);
+  const home = read();
+  complete(response("release/v1.1.0"));
+  assert.equal(await home, "1.1.0");
+  assert.equal(await read(false), "1.1.0");
+  assert.equal(calls, 1);
+});

@@ -537,6 +537,8 @@ test("documentation package detail page renders generated API groups over HTTP",
     const upgradeHtml = await upgrade.text();
     assert.ok(upgradeHtml.includes(title));
     assert.ok(upgradeHtml.includes("https://github.com/xtaskjs/xtask/releases/tag/release/v1.0.0"));
+    assert.ok(upgradeHtml.includes("https://github.com/xtaskjs/xtask/releases/tag/release/v1.1.0"));
+    assert.match(upgradeHtml, /id="release-1-1"[\s\S]*?<code>@xtaskjs\/fastify-http<\/code><\/a> v3\.0\.0/);
     assert.equal((upgradeHtml.match(/<section class="docs-prose-section" id="upgrade-/g) ?? []).length, 9);
     assert.match(upgradeHtml, /id="upgrade-fastify-http"[\s\S]*?<code>@xtaskjs\/fastify-http<\/code><\/a> · v2\.0\.0/);
     assert.ok(upgradeHtml.includes('href="/documentation/packages/fastify-http"'));

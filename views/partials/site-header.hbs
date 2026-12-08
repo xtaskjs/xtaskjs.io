@@ -1,9 +1,12 @@
 <div class="sticky-top">
-  <div class="announcement-bar">
-    <p>
-      <a href="/documentation/upgrade">{{t "site.header.announcement"}}</a>
-    </p>
-  </div>
+  {{#if frameworkReleaseVersion}}
+    <div class="announcement-bar" data-release-announcement="{{frameworkReleaseVersion}}" hidden>
+      <p><a href="{{frameworkReleasesUrl}}/tag/release/v{{frameworkReleaseVersion}}">{{t "site.header.releaseAnnouncement" version=frameworkReleaseVersion}}</a></p>
+      <button type="button" class="announcement-close" data-release-dismiss aria-label="{{t "site.header.releaseDismiss"}}" title="{{t "site.header.releaseDismiss"}}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  {{/if}}
 
   <header class="site-header">
     <div class="nav-wrap">

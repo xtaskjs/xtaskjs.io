@@ -106,7 +106,7 @@ const groups: readonly NavGroupDefinition[] = [
   {
     title: { en: "Migration", es: "Migración" },
     entries: [
-      page("upgrade", "Upgrading to 1.0.0", "Actualizar a 1.0.0"),
+      page("upgrade", "Upgrade guide", "Guía de actualización"),
       { href: "https://github.com/xtaskjs/xtask", label: { en: "GitHub", es: "GitHub" }, external: true },
     ],
   },

@@ -8,6 +8,7 @@ import { createServer as createHttpsServer, type Server as HttpsServer } from "h
 import { engine as hbsEngine } from "express-handlebars";
 import { CreateApplication, type XTaskHttpApplication } from "@xtaskjs/core";
 import { configureCache } from "@xtaskjs/cache";
+import { FRAMEWORK_RELEASES_URL, readLatestFrameworkVersion } from "../packages/application/github-release.service";
 import { ExpressAdapter } from "@xtaskjs/express-http";
 import { AppConfig } from "../shared/infrastructure/config/app-config";
 import { handlebarsHelpers } from "../shared/infrastructure/http/handlebars-helpers";
@@ -167,6 +168,12 @@ export const createWebApplication = async (): Promise<XTaskHttpApplication> => {
   expressApp.use(express.urlencoded({ extended: true }));
   expressApp.use(attachRequestCorrelationAndLogging);
   expressApp.use(attachInternationalizationRequestState);
+  expressApp.locals.frameworkReleasesUrl = FRAMEWORK_RELEASES_URL;
+  expressApp.use(async (_req, res, next) => {
+    // Shared header metadata. A cold GitHub lookup must not delay these routes.
+    res.locals.frameworkReleaseVersion = await readLatestFrameworkVersion(false);
+    next();
+  });
   expressApp.use("/admin/news", newsUpload.single("image"));
   expressApp.use(attachHtmlValidationErrorHandler);
 

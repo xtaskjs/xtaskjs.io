@@ -238,6 +238,10 @@ html[data-theme="dark"] .cookie-consent__list li {
 }
 
 .announcement-bar {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.5rem;
   background: linear-gradient(90deg, var(--announcement-a), var(--announcement-b));
   color: var(--text-soft);
   border-bottom: 1px solid rgba(31, 94, 168, 0.14);
@@ -252,8 +256,31 @@ html[data-theme="dark"] .cookie-consent__list li {
   z-index: 22;
 }
 
+.announcement-bar[hidden] {
+  display: none;
+}
+
 .announcement-bar p {
+  grid-column: 2;
   margin: 0;
+}
+
+.announcement-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.announcement-close:hover,
+.announcement-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .announcement-bar a {

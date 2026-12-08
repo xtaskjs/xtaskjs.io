@@ -1,15 +1,27 @@
 {{#> docs-shell}}
   {{#*inline "docs-toc"}}
+    <li><a href="#release-1-1">{{release.update.title}}</a></li>
     {{#each release.packages}}<li><a href="#upgrade-{{slug}}">{{name}}</a></li>{{/each}}
   {{/inline}}
   <article class="docs-prose">
     <header class="docs-article-header">
       <h1>{{release.title}}</h1>
-      <p class="docs-lead">{{release.intro}} <a href="{{release.url}}" rel="noreferrer">{{release.notes}}</a></p>
+      <p class="docs-lead">{{release.intro}}</p>
     </header>
 
+    <section class="docs-prose-section" id="release-1-1">
+      <h2>{{release.update.title}}</h2>
+      <ul>
+        {{#each release.update.packages}}
+          <li><a href="{{href}}"><code>{{name}}</code></a> v{{version}}: {{text}}</li>
+        {{/each}}
+      </ul>
+      <p><a href="{{release.update.url}}" rel="noreferrer">{{release.notes}}</a></p>
+    </section>
+
     <section class="docs-prose-section" id="packages">
-      <h2>{{t "site.docs.reader.upgradePackages"}}</h2>
+      <h2>{{release.legacyTitle}}</h2>
+      <p><a href="{{release.url}}" rel="noreferrer">{{release.notes}}</a></p>
       <div class="docs-table-wrap">
         <table class="docs-table">
           <thead><tr><th scope="col">{{t "site.docs.reader.package"}}</th><th scope="col">{{t "site.docs.reader.version"}}</th><th scope="col">{{t "site.docs.reader.description"}}</th></tr></thead>

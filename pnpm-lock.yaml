@@ -30,8 +30,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(express@5.3.0)(reflect-metadata@0.2.2)
       '@xtaskjs/internationalization':
-        specifier: ^1.0.30
-        version: 1.0.30(reflect-metadata@0.2.2)
+        specifier: ^1.0.31
+        version: 1.0.31(reflect-metadata@0.2.2)
       '@xtaskjs/mailer':
         specifier: ^2.0.0
         version: 2.0.0(reflect-metadata@0.2.2)
@@ -39,8 +39,8 @@ importers:
         specifier: ^1.0.30
         version: 1.0.30(reflect-metadata@0.2.2)
       '@xtaskjs/security':
-        specifier: ^1.0.34
-        version: 1.0.34(reflect-metadata@0.2.2)
+        specifier: ^1.0.35
+        version: 1.0.35(reflect-metadata@0.2.2)
       '@xtaskjs/socket-io':
         specifier: ^1.0.25
         version: 1.0.25(reflect-metadata@0.2.2)
@@ -528,8 +528,8 @@ packages:
       class-validator:
         optional: true
 
-  '@xtaskjs/internationalization@1.0.30':
-    resolution: {integrity: sha512-B4mHpCHJ8sSJQJmL+6QL9FhGFHXGy4tojsTN3YW90fdRRBhcYVgVK7ZeRUa7eZgfi7vXvDgft5bZGnJG3b4R+Q==}
+  '@xtaskjs/internationalization@1.0.31':
+    resolution: {integrity: sha512-gC+IGZVIs5EHQXmRTrbu1oEufLHRnSrWM0jiZMVkbjA/TYNz8XG8AQeJmcBBiwqp8H+b4LaL0uURvXUWPaR7aQ==}
     peerDependencies:
       reflect-metadata: ^0.1.12 || ^0.2.0
 
@@ -539,8 +539,8 @@ packages:
     peerDependencies:
       reflect-metadata: ^0.1.12 || ^0.2.0
 
-  '@xtaskjs/queues@1.0.28':
-    resolution: {integrity: sha512-wVD3nGRE7yfAjM7z+vEJEVJT87npidhy46fksqjOgENqRvBy0jpFRNwVUjUqZFpkJSMKGUUyzQLX4QaiIHHvNg==}
+  '@xtaskjs/queues@1.0.29':
+    resolution: {integrity: sha512-cD4aUwrkeJF+0u2Ck8+sHUNPM6zY09hVH4iNtgfQ1UyF80Tz1AzaSC2dcX+Ln+3ZHjEGF7+0KvBeal7JQC/k0w==}
     peerDependencies:
       amqplib: ^0.10.8
       mqtt: ^5.14.1
@@ -556,8 +556,8 @@ packages:
     peerDependencies:
       reflect-metadata: ^0.1.12 || ^0.2.0
 
-  '@xtaskjs/security@1.0.34':
-    resolution: {integrity: sha512-vOQ5E2lgtlt4rn5b5aBFu9sdBqu39Ln1Etp1a8vKtWCLbGEQ9+V5aOc03HxAWUhj6kUD0YQBSfr9nWKth+Dx9w==}
+  '@xtaskjs/security@1.0.35':
+    resolution: {integrity: sha512-44WDDW+7SjtI+Mi1dBDvaCx0QDDdWG3tHwhul1K8utbmCFm9H4Osml2gTNywgm3AMW+76vysb08J5U/OMC6RAg==}
     peerDependencies:
       reflect-metadata: ^0.1.12 || ^0.2.0
 
@@ -1910,7 +1910,7 @@ snapshots:
   '@xtaskjs/event-source@1.0.25(reflect-metadata@0.2.2)(typeorm@0.3.30(pg@8.21.0)(redis@5.12.1)(ts-node@10.9.2(@types/node@22.20.7)(typescript@5.9.3)))':
     dependencies:
       '@xtaskjs/core': 1.1.0(reflect-metadata@0.2.2)
-      '@xtaskjs/queues': 1.0.28(reflect-metadata@0.2.2)
+      '@xtaskjs/queues': 1.0.29(reflect-metadata@0.2.2)
       '@xtaskjs/typeorm': 1.0.37(reflect-metadata@0.2.2)(typeorm@0.3.30(pg@8.21.0)(redis@5.12.1)(ts-node@10.9.2(@types/node@22.20.7)(typescript@5.9.3)))
       reflect-metadata: 0.2.2
       typeorm: 0.3.30(pg@8.21.0)(redis@5.12.1)(ts-node@10.9.2(@types/node@22.20.7)(typescript@5.9.3))
@@ -1928,7 +1928,7 @@ snapshots:
       parse5: 7.3.0
       reflect-metadata: 0.2.2
 
-  '@xtaskjs/internationalization@1.0.30(reflect-metadata@0.2.2)':
+  '@xtaskjs/internationalization@1.0.31(reflect-metadata@0.2.2)':
     dependencies:
       '@xtaskjs/core': 1.1.0(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
@@ -1947,7 +1947,7 @@ snapshots:
       - class-transformer
       - class-validator
 
-  '@xtaskjs/queues@1.0.28(reflect-metadata@0.2.2)':
+  '@xtaskjs/queues@1.0.29(reflect-metadata@0.2.2)':
     dependencies:
       '@xtaskjs/core': 1.1.0(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
@@ -1964,7 +1964,7 @@ snapshots:
       - class-transformer
       - class-validator
 
-  '@xtaskjs/security@1.0.34(reflect-metadata@0.2.2)':
+  '@xtaskjs/security@1.0.35(reflect-metadata@0.2.2)':
     dependencies:
       '@xtaskjs/common': 1.0.49(reflect-metadata@0.2.2)
       '@xtaskjs/core': 1.1.0(reflect-metadata@0.2.2)
