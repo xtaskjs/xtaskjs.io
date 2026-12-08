@@ -78,7 +78,7 @@ const warnIfMailConfigurationLooksWrong = (): void => {
 
   if ((transportProvider === "smtp" || notificationsTransportProvider === "smtp") && adminEmail.endsWith(".local")) {
     console.warn(
-      `[auth-mailer] ADMIN_EMAIL resolves to ${adminEmail}. Local-only domains are not routable and will cause login verification emails to be rejected by external SMTP providers.`,
+      "[auth-mailer] ADMIN_EMAIL is configured with a local-only domain. Local-only domains are not routable and will cause login verification emails to be rejected by external SMTP providers.",
     );
   }
 };
