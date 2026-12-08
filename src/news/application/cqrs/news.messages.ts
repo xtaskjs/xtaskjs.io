@@ -1,11 +1,13 @@
-import type { News } from "../../domain/news";
+import type { News, NewsLocale } from "../../domain/news";
 import type { NewsPage } from "../../domain/news.repository";
 
 export class GetLatestPublishedNewsQuery {
-  constructor(public readonly limit: number) {}
+  constructor(public readonly limit: number, public readonly locale: NewsLocale) {}
 }
 
-export class GetAllPublishedNewsQuery {}
+export class GetAllPublishedNewsQuery {
+  constructor(public readonly locale: NewsLocale) {}
+}
 
 export class GetAdminNewsPageQuery {
   constructor(
@@ -29,7 +31,8 @@ export class CreateNewsItemCommand {
     public readonly summary: string,
     public readonly content: string,
     public readonly imageUrl: string | null,
-    public readonly isPublished: boolean
+    public readonly isPublished: boolean,
+    public readonly locale: NewsLocale
   ) {}
 }
 
@@ -41,7 +44,8 @@ export class UpdateNewsItemCommand {
     public readonly content: string,
     public readonly imageUrl: string | null | undefined,
     public readonly removeImage: boolean,
-    public readonly isPublished: boolean
+    public readonly isPublished: boolean,
+    public readonly locale: NewsLocale
   ) {}
 }
 

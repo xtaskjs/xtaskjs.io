@@ -17,7 +17,7 @@ import { normalizeText, toNewsViewModel } from "../../../shared/infrastructure/h
 import { UploadsService } from "../../../shared/infrastructure/http/uploads.service";
 import { SessionViewService } from "../../../auth/application/session-view.service";
 import { validateRequestData } from "../../../shared/infrastructure/http/request-validation";
-import type { News } from "../../domain/news";
+import { hasNewsTranslations, newsForEditing, resolveNewsLocale, type News } from "../../domain/news";
 import { NEWS_MARKDOWN_LIMIT, renderNewsMarkdown } from "./news-markdown";
 
 const PAGE_SIZE = 8;
@@ -110,7 +110,10 @@ export class AdminNewsController {
     return view("admin-news-list", {
       titleKey: "admin.news.metaTitle",
       viewer: await this.sessionViewService.getViewer(req, res),
-      news: result.items.map((entry) => toNewsViewModel(entry)),
+      news: result.items.map((entry) => {
+        const scoped = newsForEditing(entry, resolveNewsLocale(res.locals.currentLocale));
+        return { ...toNewsViewModel(scoped), title: scoped.title || entry.title, missingTranslation: !scoped.title };
+      }),
       message: query.message,
       search,
       page,
@@ -124,7 +127,7 @@ export class AdminNewsController {
     return view("admin-news-form", {
       titleKey: "admin.news.form.createMetaTitle",
       viewer: await this.sessionViewService.getViewer(req, res),
-      action: "/admin/news",
+      action: "/admin/news?locale=" + resolveNewsLocale(res.locals.currentLocale),
       news: { title: "", summary: "", content: "", isPublished: false },
     });
   }
@@ -154,7 +157,7 @@ export class AdminNewsController {
         {
           titleKey: "admin.news.form.createMetaTitle",
           viewer: await this.sessionViewService.getViewer(req, res),
-          action: "/admin/news",
+          action: "/admin/news?locale=" + resolveNewsLocale(res.locals.currentLocale),
           errorMessageKey: "admin.news.form.allFieldsRequired",
           news: { title, summary, content, isPublished },
         },
@@ -164,7 +167,7 @@ export class AdminNewsController {
 
     const imageUrl = this.uploadsService.toImageUrl(req.file);
     await this.commandBus.execute(
-      new CreateNewsItemCommand(title, summary, content, imageUrl, isPublished)
+      new CreateNewsItemCommand(title, summary, content, imageUrl, isPublished, resolveNewsLocale(res.locals.currentLocale))
     );
     res.redirect("/admin/news?message=created");
   }
@@ -182,8 +185,9 @@ export class AdminNewsController {
     return view("admin-news-form", {
       titleKey: "admin.news.form.editMetaTitle",
       viewer: await this.sessionViewService.getViewer(req, res),
-      action: "/admin/news/update",
-      news,
+      action: "/admin/news/update?locale=" + resolveNewsLocale(res.locals.currentLocale),
+      news: newsForEditing(news, resolveNewsLocale(res.locals.currentLocale)),
+      unclassifiedNews: !hasNewsTranslations(news),
     });
   }
 
@@ -202,7 +206,7 @@ export class AdminNewsController {
         {
           titleKey: "admin.news.form.editMetaTitle",
           viewer: await this.sessionViewService.getViewer(req, res),
-          action: "/admin/news/update",
+          action: "/admin/news/update?locale=" + resolveNewsLocale(res.locals.currentLocale),
           errorMessageKey: "admin.news.form.allFieldsRequired",
           news: { id, title, summary, content, isPublished },
         },
@@ -214,7 +218,7 @@ export class AdminNewsController {
     const removeImage = parseBooleanValue(body.removeImage);
 
     await this.commandBus.execute(
-      new UpdateNewsItemCommand(id, title, summary, content, imageUrl, removeImage, isPublished)
+      new UpdateNewsItemCommand(id, title, summary, content, imageUrl, removeImage, isPublished, resolveNewsLocale(res.locals.currentLocale))
     );
     res.redirect("/admin/news?message=updated");
   }

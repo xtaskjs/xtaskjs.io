@@ -1,5 +1,5 @@
 import { AutoWired, Service } from "@xtaskjs/core";
-import type { News, CreateNewsInput, UpdateNewsInput } from "../domain/news";
+import type { News, NewsLocale, CreateNewsInput, UpdateNewsInput } from "../domain/news";
 import type { NewsPage, NewsRepository } from "../domain/news.repository";
 import { QueryCacheInvalidationService } from "../../shared/application/query-cache-invalidation.service";
 import { NewsSlug } from "../../shared/domain/value-objects/news-slug";
@@ -12,6 +12,7 @@ export type CreateNewsCommand = {
   readonly content: string;
   readonly imageUrl: string | null;
   readonly isPublished: boolean;
+  readonly locale: NewsLocale;
 };
 
 export type UpdateNewsCommand = {
@@ -22,6 +23,7 @@ export type UpdateNewsCommand = {
   readonly imageUrl?: string | null;
   readonly removeImage: boolean;
   readonly isPublished: boolean;
+  readonly locale: NewsLocale;
 };
 
 export type AdminListQuery = {
@@ -83,22 +85,13 @@ export class NewsService {
       throw new Error(`News item ${command.id} not found`);
     }
 
-    const baseSlug = NewsSlug.fromTitle(command.title).value || `news-${Date.now()}`;
-    const uniqueSlug = await this.resolveUniqueSlug(baseSlug, command.id);
-
-    const resolvedImageUrl = command.removeImage
-      ? null
-      : command.imageUrl !== undefined
-        ? command.imageUrl
-        : existing.imageUrl;
-
     const input: UpdateNewsInput = {
       title: command.title,
-      slug: uniqueSlug,
       summary: command.summary,
       content: command.content,
-      imageUrl: resolvedImageUrl,
+      imageUrl: command.removeImage ? null : command.imageUrl,
       isPublished: command.isPublished,
+      locale: command.locale,
     };
 
     const updated = await this.repository.update(command.id, input);

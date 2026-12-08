@@ -6,6 +6,8 @@
       <p class="eyebrow">{{t "admin.shared.eyebrow"}}</p>
       <h1>{{#if news.id}}{{t "admin.news.form.editTitle"}}{{else}}{{t "admin.news.form.createTitle"}}{{/if}}</h1>
       <p>{{t "admin.news.form.subtitle"}}</p>
+      <p><strong>{{#if (eq currentLocale "es-ES")}}{{t "admin.news.form.versionSpanish"}}{{else}}{{t "admin.news.form.versionEnglish"}}{{/if}}</strong> {{t "admin.news.form.switchLanguageHelp"}}</p>
+      {{#if unclassifiedNews}}<p>{{t "admin.news.form.legacyLanguageHelp"}}</p>{{/if}}
     </div>
     <div class="admin-actions">
       <a href="/admin/users" class="cta-secondary">{{t "admin.shared.manageUsers"}}</a>

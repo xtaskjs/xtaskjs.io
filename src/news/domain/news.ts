@@ -1,24 +1,39 @@
-export type News = {
-  readonly id: number;
+export type NewsLocale = "en-US" | "es-ES";
+
+export const resolveNewsLocale = (locale: unknown): NewsLocale =>
+  locale === "es-ES" ? "es-ES" : "en-US";
+
+export type NewsTranslation = {
   readonly title: string;
-  readonly slug: string;
   readonly summary: string;
   readonly content: string;
-  readonly imageUrl: string | null;
   readonly isPublished: boolean;
+};
+
+export type News = NewsTranslation & {
+  readonly id: number;
+  readonly slug: string;
+  readonly imageUrl: string | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+  readonly translations: Readonly<Partial<Record<NewsLocale, NewsTranslation>>>;
 };
 
-export type CreateNewsInput = {
-  readonly title: string;
+export type CreateNewsInput = NewsTranslation & {
+  readonly locale: NewsLocale;
   readonly slug: string;
-  readonly summary: string;
-  readonly content: string;
   readonly imageUrl: string | null;
-  readonly isPublished: boolean;
 };
 
-export type UpdateNewsInput = Partial<Omit<CreateNewsInput, "slug">> & {
-  readonly slug?: string;
+export type UpdateNewsInput = NewsTranslation & {
+  readonly locale: NewsLocale;
+  readonly imageUrl?: string | null;
 };
+
+export const hasNewsTranslations = (news: News): boolean =>
+  Boolean(news.translations?.["es-ES"] || news.translations?.["en-US"]);
+
+export const newsForEditing = (news: News, locale: NewsLocale): News =>
+  !hasNewsTranslations(news)
+    ? news
+    : { ...news, ...(news.translations[locale] ?? { title: "", summary: "", content: "", isPublished: false }) };

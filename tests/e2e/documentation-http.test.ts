@@ -839,6 +839,8 @@ test("admin previews, saves, edits and publishes a Markdown news item", { timeou
   const formHtml = await editor.text();
   assert.match(formHtml, /data-news-editor/);
   assert.match(formHtml, /Importar \.md/);
+  assert.match(formHtml, /Versión en castellano/);
+  assert.match(formHtml, /action="\/admin\/news\?locale(?:=|&#x3D;)es-ES"/);
   assert.doesNotMatch(formHtml, /name="isPublished"[^>]*checked/);
 
   const preview = await fetch(previewPath, {
@@ -879,4 +881,73 @@ test("admin previews, saves, edits and publishes a Markdown news item", { timeou
   assert.equal(publicFeed.status, 200);
   const publicHtml = await publicFeed.text();
   assert.ok(publicHtml.includes(html), "Public feed uses the same rendered body as preview");
+  assert.match(publicFeed.headers.get("vary") || "", /Accept-Language/i);
+
+  // The general site switcher selects an empty Spanish version of the same article.
+  const spanishEdit = await fetch(app.publicUrl + "/admin/news/edit?id=" + saved.id + "&locale=es-ES", {
+    headers: { cookie, "accept-language": "en-US" },
+  });
+  assert.equal(spanishEdit.status, 200);
+  const spanishForm = await spanishEdit.text();
+  assert.match(spanishForm, /Versión en castellano/);
+  assert.doesNotMatch(spanishForm, /## Release notes/);
+  assert.match(spanishForm, /action="\/admin\/news\/update\?locale(?:=|&#x3D;)es-ES"/);
+
+  const feed = async (locale: string, path = "/news"): Promise<string> => {
+    const response = await fetch(app.publicUrl + path + "?locale=" + locale);
+    assert.equal(response.status, 200);
+    return response.text();
+  };
+  assert.doesNotMatch(await feed("es-ES"), /Markdown fixture for the news editor/);
+
+  await client.query(
+    "INSERT INTO news (slug, title, summary, content, is_published) VALUES ($1, $2, $3, $4, true)",
+    ["legacy-unassigned", "Legacy article without language", "Legacy summary", "Untranslated original"],
+  );
+  const esTitle = "Noticia de prueba en castellano";
+  const updateSpanish = async (published: boolean) => {
+    const fields = new URLSearchParams({
+      id: String(saved.id), title: esTitle, summary: "Resumen de la noticia", content: "## Novedades",
+    });
+    if (published) fields.set("isPublished", "on");
+    const result = await fetch(app.publicUrl + "/admin/news/update?locale=es-ES", {
+      method: "POST", headers: { cookie, "accept-language": "en-US" },
+      redirect: "manual", body: fields,
+    });
+    assert.equal(result.status, 302);
+    assert.match(result.headers.get("location") || "", /message=updated/);
+  };
+  await updateSpanish(true);
+  for (const [locale, expected, excluded] of [
+    ["es-ES", esTitle, title],
+    ["en-US", title, esTitle],
+    ["es-ES", esTitle, title],
+  ]) {
+    const localized = await feed(locale);
+    assert.ok(localized.includes(expected));
+    assert.ok(!localized.includes(excluded));
+    assert.match(localized, /Legacy article without language/);
+    const home = await feed(locale, "/");
+    assert.ok(home.includes(expected));
+    assert.ok(!home.includes(excluded));
+  }
+
+  await updateSpanish(false);
+  assert.ok(!(await feed("es-ES")).includes(esTitle));
+  assert.ok((await feed("en-US")).includes(title));
+
+  // Click-equivalent: the global switch sets the same cookie used by later navigations.
+  const languageSwitch = await fetch(app.publicUrl + "/language/switch?locale=es-ES&redirect=%2Fnews", {
+    redirect: "manual",
+  });
+  assert.equal(languageSwitch.status, 302);
+  assert.equal(languageSwitch.headers.get("location"), "/news");
+  const languageCookie = languageSwitch.headers.get("set-cookie")?.split(";")[0];
+  assert.equal(languageCookie, "xtask_locale=es-ES");
+  const cookieFeed = await fetch(app.publicUrl + "/news", {
+    headers: { cookie: languageCookie, "accept-language": "en-US" },
+  });
+  const cookieHtml = await cookieFeed.text();
+  assert.match(cookieHtml, /<html lang="es">/);
+  assert.ok(!cookieHtml.includes(title));
 });

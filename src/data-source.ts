@@ -13,6 +13,7 @@ import { AddUserSecurityColumns1741996800000 } from "./migrations/1741996800000-
 import { AddUserAccessTracking1742083200000 } from "./migrations/1742083200000-AddUserAccessTracking";
 import { AddUserCommunicationPreferences1773792000000 } from "./migrations/1773792000000-AddUserCommunicationPreferences";
 import { CreateUserAccountEventStoreTable1773878400000 } from "./migrations/1773878400000-CreateUserAccountEventStoreTable";
+import { AddNewsTranslations1796731200000 } from "./migrations/1796731200000-AddNewsTranslations";
 
 dotenv.config();
 
@@ -37,6 +38,7 @@ const migrationClasses = [
   AddUserAccessTracking1742083200000,
   AddUserCommunicationPreferences1773792000000,
   CreateUserAccountEventStoreTable1773878400000,
+  AddNewsTranslations1796731200000,
 ];
 
 const createNamedDataSourceOptions = (

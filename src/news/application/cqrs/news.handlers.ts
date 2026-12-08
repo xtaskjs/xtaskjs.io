@@ -22,7 +22,7 @@ export class GetLatestPublishedNewsHandler implements IQueryHandler<GetLatestPub
   private readonly newsReadService!: NewsReadService;
 
   async execute(query: GetLatestPublishedNewsQuery): Promise<News[]> {
-    return this.newsReadService.getLatestPublished(query.limit);
+    return this.newsReadService.getLatestPublished(query.limit, query.locale);
   }
 }
 
@@ -32,8 +32,8 @@ export class GetAllPublishedNewsHandler implements IQueryHandler<GetAllPublished
   @AutoWired({ qualifier: NewsReadService.name })
   private readonly newsReadService!: NewsReadService;
 
-  async execute(): Promise<News[]> {
-    return this.newsReadService.getAllPublished();
+  async execute(query: GetAllPublishedNewsQuery): Promise<News[]> {
+    return this.newsReadService.getAllPublished(query.locale);
   }
 }
 
@@ -76,6 +76,7 @@ export class CreateNewsItemHandler implements ICommandHandler<CreateNewsItemComm
       content: command.content,
       imageUrl: command.imageUrl,
       isPublished: command.isPublished,
+      locale: command.locale,
     });
   }
 }
@@ -95,6 +96,7 @@ export class UpdateNewsItemHandler implements ICommandHandler<UpdateNewsItemComm
       imageUrl: command.imageUrl,
       removeImage: command.removeImage,
       isPublished: command.isPublished,
+      locale: command.locale,
     });
   }
 }

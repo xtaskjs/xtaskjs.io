@@ -7,7 +7,7 @@ import { GetAllPublishedNewsQuery, GetLatestPublishedNewsQuery } from "../../app
 import { toNewsViewModel } from "../../../shared/infrastructure/http/view-helpers";
 import { SessionViewService } from "../../../auth/application/session-view.service";
 import { NpmPackageCatalogService } from "../../../packages/application/npm-package-catalog.service";
-import type { News } from "../../domain/news";
+import { resolveNewsLocale, type News } from "../../domain/news";
 import { FRAMEWORK_RELEASES_URL, GitHubReleaseService } from "../../../packages/application/github-release.service";
 
 @Service()
@@ -27,8 +27,9 @@ export class PublicSiteController {
 
   @Get("/")
   async home(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    res.vary("Accept-Language").vary("Cookie");
     const [latestNews, projectPackages, frameworkReleaseVersion, viewer] = await Promise.all([
-      this.queryBus.execute<News[]>(new GetLatestPublishedNewsQuery(3)),
+      this.queryBus.execute<News[]>(new GetLatestPublishedNewsQuery(3, resolveNewsLocale(res.locals.currentLocale))),
       this.npmPackageCatalogService.listPublishedPackages(),
       this.githubReleaseService.latestVersion(),
       this.sessionViewService.getViewer(req, res),
@@ -46,7 +47,8 @@ export class PublicSiteController {
 
   @Get("/news")
   async news(req: Request, res: Response): Promise<ReturnType<typeof view>> {
-    const allNews = await this.queryBus.execute<News[]>(new GetAllPublishedNewsQuery());
+    res.vary("Accept-Language").vary("Cookie");
+    const allNews = await this.queryBus.execute<News[]>(new GetAllPublishedNewsQuery(resolveNewsLocale(res.locals.currentLocale)));
 
     return view("news", {
       titleKey: "site.news.metaTitle",

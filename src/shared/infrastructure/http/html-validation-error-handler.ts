@@ -1,3 +1,4 @@
+import { resolveNewsLocale } from "../../../news/domain/news";
 import type { NextFunction, Request, Response } from "express";
 import { AppConfig } from "../config/app-config";
 import { readLoginChallengeToken } from "../../../auth/domain/session";
@@ -236,7 +237,7 @@ const renderValidationView = async (
         title: "Create News",
         viewer,
         formTitle: "Create a News Item",
-        action: "/admin/news",
+        action: "/admin/news?locale=" + resolveNewsLocale(res.locals.currentLocale),
         submitLabel: "Publish News",
         error: message,
         news: {
@@ -253,7 +254,7 @@ const renderValidationView = async (
         title: "Edit News",
         viewer,
         formTitle: "Edit News Item",
-        action: "/admin/news/update",
+        action: "/admin/news/update?locale=" + resolveNewsLocale(res.locals.currentLocale),
         submitLabel: "Save Changes",
         error: message,
         news: {

@@ -15,6 +15,7 @@ type NewsRow = {
   is_published: boolean;
   created_at: Date;
   updated_at: Date;
+  translations: News["translations"];
 };
 
 const mapNewsRow = (row: NewsRow): News => ({
@@ -27,6 +28,7 @@ const mapNewsRow = (row: NewsRow): News => ({
   isPublished: Boolean(row.is_published),
   createdAt: new Date(row.created_at),
   updatedAt: new Date(row.updated_at),
+  translations: row.translations ?? {},
 });
 
 @Service({ name: NEWS_REPOSITORY })
@@ -38,7 +40,7 @@ export class NewsTypeOrmRepository implements NewsRepository {
   async findById(id: number): Promise<News | null> {
     const rows = await this.dataSource.query(
       `
-        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
         FROM news
         WHERE id = $1
         LIMIT 1
@@ -52,7 +54,7 @@ export class NewsTypeOrmRepository implements NewsRepository {
   async findBySlug(slug: string): Promise<News | null> {
     const rows = await this.dataSource.query(
       `
-        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
         FROM news
         WHERE slug = $1
         LIMIT 1
@@ -100,7 +102,7 @@ export class NewsTypeOrmRepository implements NewsRepository {
 
     const itemRows = await this.dataSource.query(
       `
-        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
         FROM news
         ${whereClause}
         ORDER BY created_at DESC
@@ -118,55 +120,36 @@ export class NewsTypeOrmRepository implements NewsRepository {
   async create(input: CreateNewsInput): Promise<News> {
     const rows = await this.dataSource.query(
       `
-        INSERT INTO news (title, slug, summary, content, image_url, is_published)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        INSERT INTO news (title, slug, summary, content, image_url, is_published, translations)
+        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+        RETURNING id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
       `,
-      [input.title, input.slug, input.summary, input.content, input.imageUrl, input.isPublished]
+      [
+        input.title, input.slug, input.summary, input.content, input.imageUrl, input.isPublished,
+        JSON.stringify({ [input.locale]: {
+          title: input.title, summary: input.summary, content: input.content, isPublished: input.isPublished,
+        } }),
+      ]
     );
 
     return mapNewsRow(rows[0] as NewsRow);
   }
 
   async update(id: number, input: UpdateNewsInput): Promise<News> {
-    const assignments: string[] = [];
-    const values: Array<string | number | boolean | null> = [];
-
-    const pushAssignment = (column: string, value: string | number | boolean | null): void => {
-      values.push(value);
-      assignments.push(`${column} = $${values.length}`);
-    };
-
-    if (input.title !== undefined) {
-      pushAssignment("title", input.title);
-    }
-    if (input.slug !== undefined) {
-      pushAssignment("slug", input.slug);
-    }
-    if (input.summary !== undefined) {
-      pushAssignment("summary", input.summary);
-    }
-    if (input.content !== undefined) {
-      pushAssignment("content", input.content);
-    }
-    if (input.imageUrl !== undefined) {
-      pushAssignment("image_url", input.imageUrl);
-    }
-    if (input.isPublished !== undefined) {
-      pushAssignment("is_published", input.isPublished);
-    }
-
-    assignments.push("updated_at = NOW()");
-    values.push(id);
-
+    const { locale, imageUrl, ...translation } = input;
+    const otherLocale = locale === "es-ES" ? "en-US" : "es-ES";
+    // Merge only the language being edited, so concurrent edits don't erase the other version.
     const rows = await this.dataSource.query(
       `
         UPDATE news
-        SET ${assignments.join(", ")}
-        WHERE id = $${values.length}
-        RETURNING id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SET translations = translations || jsonb_build_object($2::text, $3::jsonb),
+            is_published = $4::boolean OR COALESCE((translations -> $5::text -> 'isPublished') = 'true'::jsonb, false),
+            image_url = CASE WHEN $6::boolean THEN $7::text ELSE image_url END,
+            updated_at = NOW()
+        WHERE id = $1
+        RETURNING id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
       `,
-      values
+      [id, locale, JSON.stringify(translation), translation.isPublished, otherLocale, imageUrl !== undefined, imageUrl ?? null]
     );
 
     if (!rows[0]) {

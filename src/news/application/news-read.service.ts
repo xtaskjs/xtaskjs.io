@@ -2,7 +2,7 @@ import { Cacheable } from "@xtaskjs/cache";
 import { InjectReadDataSource } from "@xtaskjs/cqrs";
 import { Service } from "@xtaskjs/core";
 import { DataSource } from "typeorm";
-import type { News } from "../domain/news";
+import type { News, NewsLocale } from "../domain/news";
 import type { NewsPage } from "../domain/news.repository";
 import { QueryPageNumber, QueryPageSize } from "../../shared/domain/value-objects/query-pagination";
 import { NewsQueryCacheModel } from "../../shared/infrastructure/cache/site-query-cache.models";
@@ -17,6 +17,7 @@ type NewsRow = {
   is_published: boolean;
   created_at: Date;
   updated_at: Date;
+  translations: News["translations"];
 };
 
 const mapNewsRow = (row: NewsRow): News => ({
@@ -29,6 +30,7 @@ const mapNewsRow = (row: NewsRow): News => ({
   isPublished: Boolean(row.is_published),
   createdAt: new Date(row.created_at),
   updatedAt: new Date(row.updated_at),
+  translations: row.translations ?? {},
 });
 
 @Service()
@@ -36,19 +38,19 @@ export class NewsReadService {
   @InjectReadDataSource()
   private readonly dataSource!: DataSource;
 
-  @Cacheable({ model: NewsQueryCacheModel, key: (limit: number) => `latest:${QueryPageSize.from(limit).value}` })
-  async getLatestPublished(limit: number): Promise<News[]> {
+  @Cacheable({ model: NewsQueryCacheModel, key: (limit: number, locale: NewsLocale) => `latest:${locale}:${QueryPageSize.from(limit).value}` })
+  async getLatestPublished(limit: number, locale: NewsLocale): Promise<News[]> {
     const { items } = await this.findList({
-      publishedOnly: true,
+      publishedLocale: locale,
       take: QueryPageSize.from(limit).value,
     });
 
     return items;
   }
 
-  @Cacheable({ model: NewsQueryCacheModel, key: () => "published:all" })
-  async getAllPublished(): Promise<News[]> {
-    const { items } = await this.findList({ publishedOnly: true });
+  @Cacheable({ model: NewsQueryCacheModel, key: (locale: NewsLocale) => `published:${locale}` })
+  async getAllPublished(locale: NewsLocale): Promise<News[]> {
+    const { items } = await this.findList({ publishedLocale: locale });
     return items;
   }
 
@@ -77,7 +79,7 @@ export class NewsReadService {
   async getById(id: number): Promise<News | null> {
     const rows = await this.dataSource.query(
       `
-        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
         FROM news
         WHERE id = $1
         LIMIT 1
@@ -92,21 +94,30 @@ export class NewsReadService {
     search?: string;
     skip?: number;
     take?: number;
-    publishedOnly?: boolean;
+    publishedLocale?: NewsLocale;
   }): Promise<NewsPage> {
-    const { search, skip, take, publishedOnly } = options;
+    const { search, skip, take, publishedLocale } = options;
     const conditions: string[] = [];
     const params: Array<string | number | boolean> = [];
 
-    if (publishedOnly) {
-      params.push(true);
-      conditions.push(`is_published = $${params.length}`);
+    if (publishedLocale) {
+      params.push(publishedLocale);
+      conditions.push(`(
+        (translations = '{}'::jsonb AND is_published)
+        OR translations @> jsonb_build_object($${params.length}::text, '{"isPublished":true}'::jsonb)
+      )`);
     }
 
     if (search) {
       params.push(`%${search}%`);
       const index = params.length;
-      conditions.push(`(title ILIKE $${index} OR summary ILIKE $${index})`);
+      conditions.push(`(
+        title ILIKE $${index} OR summary ILIKE $${index}
+        OR translations -> 'es-ES' ->> 'title' ILIKE $${index}
+        OR translations -> 'es-ES' ->> 'summary' ILIKE $${index}
+        OR translations -> 'en-US' ->> 'title' ILIKE $${index}
+        OR translations -> 'en-US' ->> 'summary' ILIKE $${index}
+      )`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -125,7 +136,7 @@ export class NewsReadService {
 
     const itemRows = await this.dataSource.query(
       `
-        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at
+        SELECT id, title, slug, summary, content, image_url, is_published, created_at, updated_at, translations
         FROM news
         ${whereClause}
         ORDER BY created_at DESC
@@ -135,7 +146,11 @@ export class NewsReadService {
     );
 
     return {
-      items: itemRows.map((row: NewsRow) => mapNewsRow(row)),
+      items: itemRows.map((row: NewsRow) => {
+        const news = mapNewsRow(row);
+        const translation = publishedLocale && news.translations[publishedLocale];
+        return translation ? { ...news, ...translation } : news;
+      }),
       total: Number(countRows[0]?.total || 0),
     };
   }

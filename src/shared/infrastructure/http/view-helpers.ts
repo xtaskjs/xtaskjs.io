@@ -5,13 +5,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short",
 });
 
-export type NewsViewModel = News & {
+export type NewsViewModel = Omit<News, "translations"> & {
   readonly createdAtLabel: string;
   readonly updatedAtLabel: string;
 };
 
 export const toNewsViewModel = (
-  news: News,
+  { translations: _translations, ...news }: News,
   formatDateTime: (value: Date) => string = (value) => dateFormatter.format(value)
 ): NewsViewModel => ({
   ...news,

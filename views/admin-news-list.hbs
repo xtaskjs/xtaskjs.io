@@ -58,7 +58,7 @@
               <p class="news-meta">{{t "admin.news.created" date=(formatDateTime createdAt)}}</p>
             </header>
             <p class="news-summary">{{summary}}</p>
-            <p class="news-status">{{t "admin.news.status" status=(t (ternary isPublished "admin.news.published" "admin.news.draft"))}}</p>
+            <p class="news-status">{{t "admin.news.status" status=(t (ternary missingTranslation "admin.news.missingTranslation" (ternary isPublished "admin.news.published" "admin.news.draft")))}}</p>
             <div class="admin-card-actions">
               <a href="/admin/news/edit?id={{id}}" class="cta-secondary">{{t "admin.news.edit"}}</a>
               <form method="post" action="/admin/news/delete" onsubmit="return confirm('{{t "admin.news.deleteConfirm"}}');">

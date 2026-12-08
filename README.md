@@ -35,6 +35,12 @@ El build de la imagen comprueba los tipos con `pnpm run typecheck`. En el conten
 
 `make health` comprueba que el servidor atiende peticiones; `make ready` verifica que terminó el arranque y que las conexiones de lectura y escritura de PostgreSQL y Redis responden. `/ready` devuelve HTTP 503 mientras no esté listo y no depende de npm ni de GitHub. Compose usa esta ruta para la espera inicial de la app y de Caddy. No proporciona despliegue sin interrupciones.
 
+## Noticias en castellano e inglés
+
+El selector general de idioma también controla el editor y la portada. Crea la noticia en un idioma, guárdala y vuelve a la pantalla de edición de esa misma noticia. Cambia el idioma general para escribir la otra versión. Cada versión se publica por separado y la portada y Noticias muestran solo las versiones publicadas en el idioma seleccionado. Las noticias anteriores a esta función conservan su texto original y siguen visibles en ambos idiomas hasta que se guardan desde su idioma original.
+
+La columna de traducciones se añade al ejecutar las migraciones habituales en la base de escritura. Si se usa una réplica de lectura independiente, asegúrate de que tenga el nuevo esquema antes de servir tráfico con esta versión.
+
 ## Base de datos y HTTPS
 
 Con Docker Compose V2, si lectura y escritura comparten PostgreSQL, configura solo `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD`: la conexión de lectura los hereda cuando no hay valores específicos. Si usas una réplica, configura `READ_POSTGRES_HOST` y cualquier `READ_POSTGRES_*` que difiera. Elimina las asignaciones antiguas de lectura que ya no uses; tienen prioridad. En `.env`, encierra entre comillas simples una contraseña que lleve un `$` literal. Cambiar estas variables no cambia la contraseña guardada en un volumen PostgreSQL ya inicializado.

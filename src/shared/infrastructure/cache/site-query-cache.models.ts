@@ -36,7 +36,7 @@ const deserializeAdminUsersCacheValue = createCacheDeserializer([
   driver: "redis",
   ttl: AppConfig.cache.queryTtl,
   namespace: AppConfig.cache.namespace,
-  prefix: "news-queries",
+  prefix: "news-queries-v2",
   serialize: serializeCacheValue,
   deserialize: deserializeNewsCacheValue,
 })
