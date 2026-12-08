@@ -1,0 +1,12 @@
+<nav class="docs-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
+  {{#each docsNav}}
+    <div class="docs-nav-group">
+      <p class="docs-nav-title">{{title}}</p>
+      <ul>
+        {{#each items}}
+          <li><a href="{{href}}"{{#if isCurrent}} aria-current="page"{{/if}}{{#if external}} rel="noreferrer"{{/if}}>{{label}}{{#if external}} <span aria-hidden="true">↗</span>{{/if}}</a></li>
+        {{/each}}
+      </ul>
+    </div>
+  {{/each}}
+</nav>

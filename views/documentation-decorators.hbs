@@ -1,139 +1,42 @@
-{{> site-header viewer=viewer}}
-
-<main class="spring-like-home docs-home">
-  <section class="docs-hero">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.decorators.eyebrow"}}</p>
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#each decoratorGroups}}<li><a href="#{{id}}">{{title}}</a></li>{{/each}}
+  {{/inline}}
+  <article class="docs-prose" data-docs-filter-root>
+    <header class="docs-article-header">
       <h1>{{t "site.docs.decorators.title"}}</h1>
-      <p>{{t "site.docs.decorators.subtitle"}}</p>
-      <div class="hero-cta">
-        <a href="#decorator-catalog" class="cta-primary">{{t "site.docs.decorators.browseCatalog"}}</a>
-        <a href="/documentation/packages" class="cta-secondary">{{t "site.docs.decorators.openPackages"}}</a>
-      </div>
-      <p class="stack stack-inline">{{t "site.docs.decorators.stats" decorators=decoratorCount groups=decoratorGroupCount}}</p>
-      <div class="docs-decorators-focus">
-        <p class="eyebrow">{{t "site.docs.decorators.featuredEyebrow"}}</p>
-        <p class="docs-decorators-focus-intro">{{t "site.docs.decorators.featuredIntro"}}</p>
-        <div class="docs-decorators-focus-grid">
-          <a href="#decorators-validation" class="docs-featured-link">
-            <strong>{{t "site.docs.decorators.featuredValidationTitle"}}</strong>
-            <span>{{t "site.docs.decorators.featuredValidationText"}}</span>
-          </a>
-          <a href="#decorators-bots" class="docs-featured-link">
-            <strong>{{t "site.docs.decorators.featuredBotsTitle"}}</strong>
-            <span>{{t "site.docs.decorators.featuredBotsText"}}</span>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="docs-overview-grid">
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.decorators.groupedByType"}}</h3>
-        <p>{{t "site.docs.decorators.groupedByTypeText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.decorators.packageAware"}}</h3>
-        <p>{{t "site.docs.decorators.packageAwareText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.decorators.exampleDriven"}}</h3>
-        <p>{{t "site.docs.decorators.exampleDrivenText"}}</p>
-      </article>
-    </div>
-  </section>
+      <p class="docs-lead">{{t "site.docs.decorators.subtitle"}}</p>
+      <p class="docs-meta">{{t "site.docs.decorators.stats" decorators=decoratorCount groups=decoratorGroupCount}}</p>
+    </header>
 
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.decorators.documentation"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
+    <div class="docs-filter-bar">
+      <label class="docs-filter-label" for="decorators-filter">{{t "site.docs.reader.decoratorsFilter"}}</label>
+      <input
+        id="decorators-filter"
+        type="search"
+        class="docs-filter-input"
+        data-docs-filter-input
+        data-docs-filter-target=".docs-decorator-search-item"
+        data-docs-filter-empty="#decorators-no-results"
+        placeholder="{{t "site.docs.decorators.searchPlaceholder"}}"
+        aria-label="{{t "site.docs.decorators.searchAria"}}"
+      />
+    </div>
+    <p class="docs-filter-empty" id="decorators-no-results" hidden>{{t "site.docs.decorators.noResults"}}</p>
+
+    {{#each decoratorGroups}}
+      <section class="docs-prose-section" id="{{id}}">
+        <h2>{{title}}</h2>
+        <p>{{description}}</p>
+        {{#each decorators}}
+          <div class="docs-subsection docs-decorator-search-item" id="{{id}}" data-docs-filter-item>
+            <h3><code>{{name}}</code></h3>
+            <p class="docs-meta"><code>{{packageName}}</code> · {{kind}} · {{targets}}</p>
+            <p>{{summary}}</p>
+            {{~> docs-code code=exampleCode file=exampleTitle}}
+          </div>
         {{/each}}
-      </nav>
-      <div class="docs-sidebar-focus">
-        <p class="eyebrow">{{t "site.docs.decorators.featuredSidebarTitle"}}</p>
-        <nav class="docs-sidebar-nav docs-sidebar-nav-featured" aria-label="{{t "site.docs.decorators.featuredSidebarTitle"}}">
-          <a href="#decorators-validation">{{t "site.docs.decorators.featuredValidationTitle"}}</a>
-          <a href="#decorators-bots">{{t "site.docs.decorators.featuredBotsTitle"}}</a>
-        </nav>
-      </div>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask</a></p>
-        <p>{{t "site.docs.decorators.coverage"}} {{#each packageCoverage}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
-      </div>
-    </aside>
-
-    <div class="docs-content" data-docs-filter-root>
-      <section class="section docs-section" id="decorator-catalog">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.decorators.catalogEyebrow"}}</p>
-          <h2>{{t "site.docs.decorators.catalogTitle"}}</h2>
-        </div>
-        <div class="docs-filter-bar">
-          <input
-            type="search"
-            class="docs-filter-input"
-            data-docs-filter-input
-            data-docs-filter-target=".docs-decorator-search-item"
-            data-docs-filter-empty="#decorators-no-results"
-            placeholder="{{t "site.docs.decorators.searchPlaceholder"}}"
-            aria-label="{{t "site.docs.decorators.searchAria"}}"
-          />
-        </div>
-        <p class="docs-filter-empty" id="decorators-no-results" hidden>{{t "site.docs.decorators.noResults"}}</p>
-        <div class="docs-package-grid">
-          {{#each decoratorGroups}}
-            <article class="project-card docs-package-card docs-decorator-search-item" data-docs-filter-item>
-              <p class="eyebrow">{{t "site.docs.decorators.groupBadge"}}</p>
-              <h3><a href="#{{id}}">{{title}}</a></h3>
-              <p>{{description}}</p>
-              <p class="docs-sample-chip">{{decorators.length}} {{t "site.docs.decorators.countLabel"}}</p>
-            </article>
-          {{/each}}
-        </div>
       </section>
-
-      {{#each decoratorGroups}}
-        <section class="section docs-section" id="{{id}}">
-          <div class="docs-section-heading docs-decorator-search-item" data-docs-filter-item>
-            <p class="eyebrow">{{t "site.docs.decorators.groupBadge"}}</p>
-            <h2>{{title}}</h2>
-            <p>{{description}}</p>
-          </div>
-          <div class="docs-decorator-grid">
-            {{#each decorators}}
-              <details class="feature-card docs-decorator-card docs-disclosure-card docs-decorator-search-item" data-docs-filter-item data-disclosure-key="decorator-{{id}}"{{#if @first}} open{{/if}}>
-                <summary class="docs-disclosure-summary">
-                  <div class="docs-decorator-meta">
-                    <div class="docs-tag-row">
-                      <span class="docs-pill">{{packageName}}</span>
-                      <span class="docs-pill">{{kind}}</span>
-                      <span class="docs-pill">{{targets}}</span>
-                    </div>
-                  </div>
-                  <h3>{{name}}</h3>
-                  <p>{{summary}}</p>
-                </summary>
-                <div class="docs-disclosure-body">
-                  <div class="docs-code-block">
-                    <div class="docs-code-header">{{exampleTitle}}</div>
-                    <pre><code>{{exampleCode}}</code></pre>
-                  </div>
-                </div>
-              </details>
-            {{/each}}
-          </div>
-        </section>
-      {{/each}}
-    </div>
-  </section>
-</main>
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>
+    {{/each}}
+  </article>
+{{/docs-shell}}

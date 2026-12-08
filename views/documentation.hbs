@@ -1,173 +1,35 @@
-{{> site-header viewer=viewer}}
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#each guide.sections}}<li><a href="#{{id}}">{{title}}</a></li>{{/each}}
+    <li><a href="#explore">{{t "site.docs.reader.explore"}}</a></li>
+  {{/inline}}
+  <article class="docs-prose">
+    <header class="docs-article-header">
+      <h1>{{guide.title}}</h1>
+      <p class="docs-lead">{{docsInline guide.lead}}</p>
+    </header>
 
-<main class="spring-like-home docs-home docs-hub">
-  <section class="docs-hero" id="overview">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.hub.eyebrow"}}</p>
-      <h1>{{t "site.docs.hub.title"}}</h1>
-      <p>{{t "site.docs.hub.subtitle"}}</p>
-      <div class="hero-cta">
-        <a href="/documentation/architecture" class="cta-primary">{{t "site.docs.hub.openArchitecture"}}</a>
-        <a href="/documentation/decorators" class="cta-secondary">{{t "site.docs.hub.browseDecorators"}}</a>
-      </div>
-      <p class="stack stack-inline">{{t "site.docs.hub.stats" packages=packageCount decorators=decoratorCount samples=sampleCount}}</p>
-    </div>
-    <div class="docs-overview-grid">
-      {{#each highlights}}
-        <article class="feature-card docs-overview-card">
-          <h3>{{title}}</h3>
-          <p>{{text}}</p>
-        </article>
-      {{/each}}
-    </div>
-  </section>
-
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.hub.onThisPage"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
-        {{/each}}
-      </nav>
-      <div class="docs-sidebar-focus">
-        <p class="eyebrow">{{t "site.docs.hub.onThisPage"}}</p>
-        <nav class="docs-sidebar-nav docs-sidebar-nav-featured" aria-label="{{t "site.docs.hub.onThisPage"}}">
-          <a href="#upgrade">{{release.title}}</a>
-          <a href="#quick-start">{{t "site.docs.hub.quickStartTitle"}}</a>
-          <a href="#cli-flow">{{t "site.docs.hub.cliFlowTitle"}}</a>
-          <a href="#sections">{{t "site.docs.hub.sectionsTitle"}}</a>
-          <a href="#highlights">{{t "site.docs.hub.highlightsTitle"}}</a>
-        </nav>
-      </div>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask</a></p>
-        <p>{{t "site.docs.hub.scope"}}</p>
-      </div>
+    <aside class="docs-callout docs-callout-hint" id="upgrade">
+      <p><a href="/documentation/upgrade">{{t "site.docs.reader.releaseNotice" version=release.version}}</a></p>
     </aside>
 
-    <div class="docs-content">
-      <section class="section docs-section" id="upgrade">
-        <div class="docs-section-heading">
-          <h2>{{release.title}}</h2>
-          <p>{{release.intro}} <a href="{{release.url}}">{{release.notes}}</a></p>
-        </div>
-        <div class="docs-package-grid">
-          {{#each release.packages}}
-            <article class="project-card project-package-card docs-package-card docs-release-card">
-              <div class="project-card-heading">
-                <h3>{{name}}</h3>
-                <span class="stack project-version-chip">v{{version}}</span>
-              </div>
-              <p class="docs-release-card-topic">{{title}}</p>
-              <p class="docs-package-purpose">{{text}}</p>
-              <a href="{{href}}" class="cta-secondary inline-btn docs-package-index-link" aria-label="{{t "site.docs.packages.openPackage"}}: {{name}}">{{t "site.docs.packages.openPackage"}}</a>
-            </article>
-          {{/each}}
-        </div>
+    {{#each guide.sections}}
+      <section class="docs-prose-section" id="{{id}}">
+        <h2>{{title}}</h2>
+        {{~> docs-blocks}}
       </section>
+    {{/each}}
 
-      <section class="section docs-section" id="quick-start">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.hub.quickStartEyebrow"}}</p>
-          <h2>{{t "site.docs.hub.quickStartTitle"}}</h2>
-        </div>
-        <div class="docs-two-column">
-          <article class="feature-card">
-            <h3>{{t "site.docs.hub.install"}}</h3>
-            <div class="docs-code-block"><pre><code>{{quickStart.install}}</code></pre></div>
-          </article>
-          <article class="feature-card">
-            <h3>{{t "site.docs.hub.bootstrap"}}</h3>
-            <div class="docs-code-block"><pre><code>{{quickStart.bootstrap}}</code></pre></div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section docs-section" id="cli-flow">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.hub.cliFlowEyebrow"}}</p>
-          <h2>{{t "site.docs.hub.cliFlowTitle"}}</h2>
-          <p>{{t "site.docs.hub.cliFlowIntro"}}</p>
-        </div>
-        <div class="docs-stage-grid">
-          <article class="feature-card docs-stage-card docs-cli-stage docs-cli-stage-scaffold">
-            <p class="docs-cli-step-kicker"><span class="docs-cli-step-icon" aria-hidden="true"><svg viewBox="0 0 16 16" class="docs-cli-step-icon-svg" focusable="false"><rect x="2" y="2" width="5" height="5" rx="1"></rect><rect x="9" y="2" width="5" height="5" rx="1"></rect><rect x="2" y="9" width="5" height="5" rx="1"></rect><path d="M10 9h4v4h-4z"></path></svg></span>{{t "site.docs.hub.cliFlowScaffoldLabel"}}</p>
-            <h3>{{t "site.docs.hub.cliFlowCreateTitle"}}</h3>
-            <p>{{t "site.docs.hub.cliFlowCreateText"}}</p>
-            <div class="docs-code-block"><pre><code>{{cliFlow.create}}</code></pre></div>
-            <a href="/documentation/cli" class="cta-secondary inline-btn">{{t "site.docs.hub.openCli"}}</a>
-          </article>
-          <article class="feature-card docs-stage-card docs-cli-stage docs-cli-stage-codegen">
-            <p class="docs-cli-step-kicker"><span class="docs-cli-step-icon" aria-hidden="true"><svg viewBox="0 0 16 16" class="docs-cli-step-icon-svg" focusable="false"><path d="M5 3L2 8l3 5"></path><path d="M11 3l3 5-3 5"></path><path d="M7 12l2-8"></path></svg></span>{{t "site.docs.hub.cliFlowCodegenLabel"}}</p>
-            <h3>{{t "site.docs.hub.cliFlowGenerateTitle"}}</h3>
-            <p>{{t "site.docs.hub.cliFlowGenerateText"}}</p>
-            <div class="docs-code-block"><pre><code>{{cliFlow.generate}}</code></pre></div>
-            <a href="/documentation/cli" class="cta-secondary inline-btn">{{t "site.docs.hub.openCli"}}</a>
-          </article>
-          <article class="feature-card docs-stage-card docs-cli-stage docs-cli-stage-modules">
-            <p class="docs-cli-step-kicker"><span class="docs-cli-step-icon" aria-hidden="true"><svg viewBox="0 0 16 16" class="docs-cli-step-icon-svg" focusable="false"><path d="M2 5l6-3 6 3-6 3-6-3z"></path><path d="M2 8l6 3 6-3"></path><path d="M2 11l6 3 6-3"></path></svg></span>{{t "site.docs.hub.cliFlowModulesLabel"}}</p>
-            <h3>{{t "site.docs.hub.cliFlowAddTitle"}}</h3>
-            <p>{{t "site.docs.hub.cliFlowAddText"}}</p>
-            <div class="docs-code-block"><pre><code>{{cliFlow.add}}</code></pre></div>
-            <a href="/documentation/cli" class="cta-secondary inline-btn">{{t "site.docs.hub.openCli"}}</a>
-          </article>
-          <article class="feature-card docs-stage-card docs-cli-stage docs-cli-stage-ops">
-            <p class="docs-cli-step-kicker"><span class="docs-cli-step-icon" aria-hidden="true"><svg viewBox="0 0 16 16" class="docs-cli-step-icon-svg" focusable="false"><path d="M3 11a5 5 0 1110 0"></path><path d="M8 8l3-3"></path><circle cx="8" cy="11" r="1"></circle></svg></span>{{t "site.docs.hub.cliFlowOpsLabel"}}</p>
-            <h3>{{t "site.docs.hub.cliFlowCacheTitle"}}</h3>
-            <p>{{t "site.docs.hub.cliFlowCacheText"}}</p>
-            <div class="docs-code-block"><pre><code>{{cliFlow.cache}}</code></pre></div>
-            <a href="/documentation/cli" class="cta-secondary inline-btn">{{t "site.docs.hub.openCli"}}</a>
-          </article>
-        </div>
-      </section>
-
-      <section class="section docs-section" id="sections">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.hub.sectionsEyebrow"}}</p>
-          <h2>{{t "site.docs.hub.sectionsTitle"}}</h2>
-        </div>
-        <div class="docs-package-grid">
-          {{#each featuredPages}}
-            <article class="project-card docs-package-card">
-              <p class="eyebrow">{{t "site.docs.hub.documentationBadge"}}</p>
-              <h3><a href="{{href}}">{{label}}</a></h3>
-              <p>{{description}}</p>
-              <a href="{{href}}" class="cta-secondary inline-btn">{{t "site.docs.hub.openSection" label=label}}</a>
-            </article>
-          {{/each}}
-        </div>
-      </section>
-
-      <section class="section docs-section" id="highlights">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="hub-highlights">
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.hub.highlightsEyebrow"}}</p>
-              <h2>{{t "site.docs.hub.highlightsTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-overview-grid">
-              {{#each highlights}}
-                <article class="feature-card docs-overview-card">
-                  <h3>{{title}}</h3>
-                  <p>{{text}}</p>
-                </article>
-              {{/each}}
-            </div>
+    <section class="docs-prose-section" id="explore">
+      <h2>{{t "site.docs.reader.explore"}}</h2>
+      <dl class="docs-link-list">
+        {{#each featuredPages}}
+          <div>
+            <dt><a href="{{href}}">{{label}}</a></dt>
+            <dd>{{description}}</dd>
           </div>
-        </details>
-      </section>
-    </div>
-  </section>
-</main>
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>
+        {{/each}}
+      </dl>
+    </section>
+  </article>
+{{/docs-shell}}

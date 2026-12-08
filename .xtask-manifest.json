@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-05-21T18:03:30.587Z",
+  "generatedAt": "2026-12-07T11:42:18.905Z",
   "scanRoots": [
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src"
   ],
   "files": [
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/app/create-web-application.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/app/readiness.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/auth/application/account-access.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/auth/application/admin-session-token.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/auth/application/auth-mailer.service.ts",
@@ -19,7 +20,10 @@
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/auth/infrastructure/security/admin-jwt-security.strategy.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/data-source.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation-cache.service.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation-guides.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation-localization.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation-navigation.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation-release.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/documentation.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/generated-package-api-groups.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/documentation/application/package-api-sync.ts",
@@ -41,6 +45,7 @@
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/news/infrastructure/http/public-site.controller.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/news/infrastructure/typeorm/news.typeorm-entity.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/news/infrastructure/typeorm/news.typeorm-repository.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/packages/application/github-release.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/packages/application/npm-package-catalog.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/seed-admin.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/application/query-cache-invalidation.service.ts",
@@ -64,6 +69,7 @@
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/multer.factory.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/request-access-location.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/request-correlation-logger.middleware.ts",
+    "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/request-validation.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/uploads.service.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/http/view-helpers.ts",
     "/mnt/e/proyectos/xTaskJS/xtaskjs.io/src/shared/infrastructure/internationalization/site-locales.ts",

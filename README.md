@@ -4,7 +4,7 @@ Web de documentación de [xTaskJS](https://xtaskjs.io/).
 
 ## Arranque local
 
-Desde la raíz, usa GNU Make (WSL en Windows), Node.js 22 y pnpm 11.4.0. Los comandos Docker requieren Docker Compose v2.
+Desde la raíz, usa GNU Make (WSL en Windows), Node.js 22 y pnpm 11.4.0. Los comandos Docker requieren Docker Engine 25+ y Compose v2.20.2+ para las sondas rápidas de arranque.
 
 ```bash
 make help
@@ -15,7 +15,7 @@ make dev
 
 Para el arranque nativo, configura un `.env` local a partir de `.env.example` si lo necesitas. Asegúrate de apuntar a PostgreSQL y Redis locales y usa los proveedores de correo `json` para no enviar mensajes reales.
 
-- `make docker-up`: construye la web en `http://127.0.0.1:3000` con correo simulado.
+- `make docker-up`: construye la web en `http://127.0.0.1:3000` con correo simulado y espera hasta que `/ready` responda.
 - `make docker-preprod`: arranca el perfil con MailHog en `http://127.0.0.1:8025`. Por defecto comparte el proyecto `xtaskjs-local` con los otros objetivos locales: usa uno u otro. Puedes elegir otro con `COMPOSE_PROJECT`.
 - `make docker-config`, `make docker-status`, `make docker-logs` y `make docker-down`: valida, consulta y detén el proyecto sin borrar los volúmenes de datos. Para gestionar un stack existente, indica su mismo nombre con `COMPOSE_PROJECT`.
 - Ajusta los puertos con `APP_LOCAL_PORT`, `DB_LOCAL_PORT`, `REDIS_LOCAL_PORT` y `MAILHOG_UI_LOCAL_PORT`. Si cambias el puerto de la web, indica también la `URL` al ejecutar `make health`.
@@ -28,6 +28,12 @@ Para el arranque nativo, configura un `.env` local a partir de `.env.example` si
 - `make audit` y `make health`: comprueba las dependencias de producción y `/health`, respectivamente.
 - `make docs-sync WORKSPACE=../code/src`: regenera las referencias de API con el checkout del framework indicado. Revisa el diff.
 - `make docs-preview ISLAND=1`: compila y sirve el piloto de la documentación CLI en el puerto 4173; sin `ISLAND=1` no activa la isla interactiva.
+
+## Disponibilidad en Docker
+
+El build de la imagen comprueba los tipos con `pnpm run typecheck`. En el contenedor, `ts-node` solo transpila para evitar repetir esa comprobación en cada arranque. `make start` y `make dev` no cambian.
+
+`make health` comprueba que el servidor atiende peticiones; `make ready` verifica que terminó el arranque y que las conexiones de lectura y escritura de PostgreSQL y Redis responden. `/ready` devuelve HTTP 503 mientras no esté listo y no depende de npm ni de GitHub. Compose usa esta ruta para la espera inicial de la app y de Caddy. No proporciona despliegue sin interrupciones.
 
 ## Base de datos y HTTPS
 

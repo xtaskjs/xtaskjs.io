@@ -1,4 +1,7 @@
 import express from "express";
+import { createClient } from "redis";
+import { createReadiness } from "./readiness";
+import { getAppReadDataSource, getAppWriteDataSource } from "../data-source";
 import path from "path";
 import { readFileSync } from "fs";
 import { createServer as createHttpsServer, type Server as HttpsServer } from "https";
@@ -19,6 +22,26 @@ import "../auth/infrastructure/security/admin-jwt-security.strategy";
 import { registerAuthMailer } from "../auth/infrastructure/mailer/register-auth-mailer";
 import "../shared/infrastructure/internationalization/site.internationalization";
 import "../shared/infrastructure/lifecycle/infrastructure.lifecycle";
+
+const pingRedis = async (): Promise<void> => {
+  const client = createClient({
+    url: AppConfig.cache.redisUrl,
+    disableOfflineQueue: true,
+    socket: { connectTimeout: 750, reconnectStrategy: false },
+  });
+  // Failed checks are reported as 503; never print connection strings or errors here.
+  client.on("error", () => {});
+  const timeout = setTimeout(() => {
+    if (client.isOpen) client.destroy();
+  }, 850);
+  try {
+    await client.connect();
+    if (await client.ping() !== "PONG") throw new Error("Redis did not respond to PING");
+  } finally {
+    clearTimeout(timeout);
+    if (client.isOpen) client.destroy();
+  }
+};
 
 const configureApplicationCache = (): void => {
   configureCache({
@@ -127,6 +150,18 @@ export const createWebApplication = async (): Promise<XTaskHttpApplication> => {
     staticFiles: { enabled: false },
   });
 
+  const readiness = createReadiness([
+    () => getAppWriteDataSource().query("SELECT 1"),
+    () => getAppReadDataSource().query("SELECT 1"),
+    pingRedis,
+  ]);
+  expressApp.get("/ready", async (_req, res) => {
+    const ready = await readiness.check();
+    res.set("Cache-Control", "no-store")
+      .status(ready ? 200 : 503)
+      .json({ status: ready ? "ready" : "not-ready" });
+  });
+
   expressApp.use(express.static(AppConfig.paths.public, { index: false }));
   expressApp.use(express.json());
   expressApp.use(express.urlencoded({ extended: true }));
@@ -139,7 +174,7 @@ export const createWebApplication = async (): Promise<XTaskHttpApplication> => {
     enableHttpsListener(adapter as ListenableAdapter, expressApp);
   }
 
-  return CreateApplication({
+  const application = await CreateApplication({
     adapter,
     logger: {
       appName: AppConfig.logging.appName,
@@ -155,4 +190,6 @@ export const createWebApplication = async (): Promise<XTaskHttpApplication> => {
       port: AppConfig.port,
     },
   });
+  readiness.markStarted();
+  return application;
 };

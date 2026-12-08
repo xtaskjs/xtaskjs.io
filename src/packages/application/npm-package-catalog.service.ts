@@ -50,7 +50,7 @@ const fallbackPackages: readonly ProjectPackageViewModel[] = [
     latestVersion: "Unavailable",
     publishedAt: null,
     publishedAtLabel: "npm data unavailable",
-    description: "Shared decorators and route metadata used across the xTaskjs runtime.",
+    description: "Shared decorators and route metadata used across the xTaskJS runtime.",
     npmUrl: "https://www.npmjs.com/package/@xtaskjs/common",
   },
   {

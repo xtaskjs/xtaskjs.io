@@ -1,0 +1,33 @@
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#each release.packages}}<li><a href="#upgrade-{{slug}}">{{name}}</a></li>{{/each}}
+  {{/inline}}
+  <article class="docs-prose">
+    <header class="docs-article-header">
+      <h1>{{release.title}}</h1>
+      <p class="docs-lead">{{release.intro}} <a href="{{release.url}}" rel="noreferrer">{{release.notes}}</a></p>
+    </header>
+
+    <section class="docs-prose-section" id="packages">
+      <h2>{{t "site.docs.reader.upgradePackages"}}</h2>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th scope="col">{{t "site.docs.reader.package"}}</th><th scope="col">{{t "site.docs.reader.version"}}</th><th scope="col">{{t "site.docs.reader.description"}}</th></tr></thead>
+          <tbody>
+            {{#each release.packages}}
+              <tr><td><a href="#upgrade-{{slug}}"><code>{{name}}</code></a></td><td>v{{version}}</td><td>{{title}}</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {{#each release.packages}}
+      <section class="docs-prose-section" id="upgrade-{{slug}}">
+        <h2>{{title}}</h2>
+        <p class="docs-meta"><a href="{{href}}"><code>{{name}}</code></a> · v{{version}}</p>
+        <p>{{text}}</p>
+      </section>
+    {{/each}}
+  </article>
+{{/docs-shell}}

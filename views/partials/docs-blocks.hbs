@@ -1,0 +1,26 @@
+{{#each blocks}}
+  {{#if (eq kind "p")}}
+    <p>{{docsInline text}}</p>
+  {{else if (eq kind "h3")}}
+    <h3>{{docsInline text}}</h3>
+  {{else if (eq kind "code")}}
+    {{~> docs-code code=code file=file}}
+  {{else if (eq kind "note")}}
+    {{~> docs-callout tone=tone text=text}}
+  {{else if (eq kind "list")}}
+    {{#if ordered}}
+      <ol>{{#each items}}<li>{{docsInline this}}</li>{{/each}}</ol>
+    {{else}}
+      <ul>{{#each items}}<li>{{docsInline this}}</li>{{/each}}</ul>
+    {{/if}}
+  {{else if (eq kind "table")}}
+    <div class="docs-table-wrap">
+      <table class="docs-table">
+        <thead><tr>{{#each head}}<th scope="col">{{docsInline this}}</th>{{/each}}</tr></thead>
+        <tbody>
+          {{#each rows}}<tr>{{#each this}}<td>{{docsInline this}}</td>{{/each}}</tr>{{/each}}
+        </tbody>
+      </table>
+    </div>
+  {{/if}}
+{{/each}}

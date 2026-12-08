@@ -491,6 +491,11 @@ test("documentation package detail page renders generated API groups over HTTP",
 
   await waitForDocsPage(app, "/documentation/packages/core");
 
+  const readiness = await fetch(`${app.publicUrl}/ready`);
+  assert.equal(readiness.status, 200);
+  assert.equal(readiness.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await readiness.json(), { status: "ready" });
+
   const response = await fetch(`${app.publicUrl}/documentation/packages/core`);
   const html = await response.text();
 
@@ -504,26 +509,45 @@ test("documentation package detail page renders generated API groups over HTTP",
   assert.match(html, /CreateApplication/);
   assert.match(html, /DI and components/);
   assert.match(html, /id="package-migration"/);
+  assert.ok(html.includes('href="/documentation/packages/core" aria-current="page"'));
+  assert.ok(html.includes('href="#package-api"'));
+  assert.ok(html.includes('rel="next"'));
+  assert.ok(html.includes('class="docs-reader-sidebar-mobile"'));
   assert.match(html, /request.clientIdentity/);
   assert.match(html, /resolveHttpClientIdentity/);
 
-  for (const [locale, title] of [
-    ["en-US", "Before upgrading to xTaskJS 1.0.0"],
-    ["es-ES", "Antes de actualizar a xTaskJS 1.0.0"],
+  for (const [locale, title, group] of [
+    ["en-US", "Before upgrading to xTaskJS 1.0.0", "Fundamentals"],
+    ["es-ES", "Antes de actualizar a xTaskJS 1.0.0", "Fundamentos"],
   ]) {
     const docs = await fetch(`${app.publicUrl}/documentation`, {
       headers: { "accept-language": locale },
     });
     assert.equal(docs.status, 200);
     const docsHtml = await docs.text();
-    assert.ok(docsHtml.includes(title));
-    assert.match(docsHtml, /id="upgrade"/);
-    assert.ok(docsHtml.includes("https://github.com/xtaskjs/xtask/releases/tag/release/v1.0.0"));
-    const releaseSection = docsHtml.match(/<section[^>]*id="upgrade"[\s\S]*?<\/section>/)?.[0] ?? "";
-    assert.equal((releaseSection.match(/class="project-card project-package-card docs-package-card docs-release-card"/g) ?? []).length, 9);
-    assert.ok(releaseSection.includes("<h3>@xtaskjs/fastify-http</h3>"));
-    assert.ok(releaseSection.includes('class="stack project-version-chip">v2.0.0</span>'));
-    assert.ok(releaseSection.includes('href="/documentation/packages/fastify-http"'));
+    assert.ok(docsHtml.includes('href="/documentation" aria-current="page"'));
+    assert.ok(docsHtml.includes(`>${group}<`));
+    assert.ok(docsHtml.includes('href="/documentation/upgrade"'));
+    assert.ok(docsHtml.indexOf('id="philosophy"') < docsHtml.indexOf('id="installation"'));
+
+    const upgrade = await fetch(`${app.publicUrl}/documentation/upgrade`, {
+      headers: { "accept-language": locale },
+    });
+    assert.equal(upgrade.status, 200);
+    const upgradeHtml = await upgrade.text();
+    assert.ok(upgradeHtml.includes(title));
+    assert.ok(upgradeHtml.includes("https://github.com/xtaskjs/xtask/releases/tag/release/v1.0.0"));
+    assert.equal((upgradeHtml.match(/<section class="docs-prose-section" id="upgrade-/g) ?? []).length, 9);
+    assert.match(upgradeHtml, /id="upgrade-fastify-http"[\s\S]*?<code>@xtaskjs\/fastify-http<\/code><\/a> · v2\.0\.0/);
+    assert.ok(upgradeHtml.includes('href="/documentation/packages/fastify-http"'));
+  }
+
+  for (const path of ["/documentation/first-steps", "/documentation/controllers", "/documentation/providers", "/documentation/lifecycle"]) {
+    const guide = await fetch(`${app.publicUrl}${path}`, { headers: { "accept-language": "es-ES" } });
+    assert.equal(guide.status, 200, path);
+    const guideHtml = await guide.text();
+    assert.ok(guideHtml.includes(`href="${path}" aria-current="page"`), path);
+    assert.match(guideHtml, /<figure class="docs-code">/);
   }
 
   const fastifyDocs = await fetch(`${app.publicUrl}/documentation/packages/fastify-http`, {

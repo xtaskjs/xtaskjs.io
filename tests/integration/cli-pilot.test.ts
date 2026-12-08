@@ -25,9 +25,9 @@ test("builds public, localized CLI HTML that is independent of request state", a
     for (const section of ["install", "commands", "options", "troubleshooting", "notes"]) {
       assert.match(main, new RegExp(`id="${section}"`));
     }
-    assert.match(main, /href="#install"/);
+    assert.match(html, /<aside class="docs-reader-index">[\s\S]*?href="#install"/);
     assert.doesNotMatch(html, /data-cli-copy=|cli-island-loader/);
-    assert.match(main, /<details[^>]*>[\s\S]*?<summary[\s\S]*?<pre><code>/);
+    assert.match(main, /<figure class="docs-code">[\s\S]*?<pre><code>/);
     assert.match(main, /<noscript>[\s\S]*?hreflang="es-ES"[\s\S]*?<\/noscript>/);
     assert.match(html, /npm install -g @xtaskjs\/cli/);
     assert.doesNotMatch(html, /site\.docs\.cli\.|nav-user-chip|action="\/logout"/);

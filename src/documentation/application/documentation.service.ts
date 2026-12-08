@@ -18,6 +18,14 @@ import {
   localizeStringList,
 } from "./documentation-localization";
 import { getDocumentationRelease } from "./documentation-release";
+import { getDocumentationGuide, type DocumentationGuide, type GuideSlug } from "./documentation-guides";
+import {
+  buildDocsNavigation,
+  describePackagePage,
+  packageCategories,
+  type DocsNavGroup,
+  type DocsPager,
+} from "./documentation-navigation";
 import { generatedPackageApiGroups } from "./generated-package-api-groups";
 
 type DocsPage = {
@@ -143,9 +151,20 @@ export type DocumentationViewModel = {
   readonly title: string;
   readonly repoUrl: string;
   readonly docsPages: readonly DocsPage[];
+  readonly docsNav: readonly DocsNavGroup[];
+  readonly pager: DocsPager;
+};
+
+export type DocumentationGuideViewModel = DocumentationViewModel & {
+  readonly guide: DocumentationGuide;
+};
+
+export type DocumentationUpgradeViewModel = DocumentationViewModel & {
+  readonly release: ReturnType<typeof getDocumentationRelease>;
 };
 
 export type DocumentationHubViewModel = DocumentationViewModel & {
+  readonly guide: DocumentationGuide;
   readonly packageCount: number;
   readonly sampleCount: number;
   readonly decoratorCount: number;
@@ -178,6 +197,7 @@ export type DocumentationArchitectureViewModel = DocumentationViewModel & {
 export type DocumentationPackagesViewModel = DocumentationViewModel & {
   readonly packageCount: number;
   readonly packages: readonly PackageDoc[];
+  readonly categories: readonly { readonly title: string; readonly packages: readonly PackageDoc[] }[];
 };
 
 export type DocumentationCliViewModel = DocumentationViewModel & {
@@ -196,6 +216,8 @@ export type DocumentationCliViewModel = DocumentationViewModel & {
 
 export type DocumentationPackageDetailViewModel = DocumentationViewModel & {
   readonly packageDoc: PackageDoc & PackageDeepDiveDoc;
+  readonly pageGroup?: string;
+  readonly pageLabel: string;
   readonly packageRepoUrl: string;
   readonly sampleLinks: readonly PackageNavigationLink[];
   readonly relatedPackages: readonly PackageSummaryCard[];
@@ -314,7 +336,7 @@ const packageDocs: readonly PackageDoc[] = [
       "Prefix mapping can resolve logical keys from prefixed variables such as DB_HOST and DB_PORT.",
     ],
     integration: [
-      "Used across upstream samples to register NODE_ENV, PORT, and runtime tuning variables before CreateApplication().",
+      "Used across the official samples to register NODE_ENV, PORT, and runtime tuning variables before CreateApplication().",
       "Fits naturally with @xtaskjs/core lifecycle because config validation runs before route handling begins.",
       "Pairs with @xtaskjs/security, @xtaskjs/typeorm, and other modules to centralize credentials and endpoint settings.",
     ],
@@ -1261,7 +1283,7 @@ const packageDocs: readonly PackageDoc[] = [
     ],
     integration: [
       "Pairs with @xtaskjs/security in webhook scenarios where signed payloads and protected audit routes are required.",
-      "Uses @xtaskjs/config in upstream samples for adapter credentials and runtime tuning.",
+      "Uses @xtaskjs/config in the official samples for adapter credentials and runtime tuning.",
       "Demonstrated by samples 26-bots_app and 27-bots_webhook_security_app.",
     ],
     sample: "26-bots_app and 27-bots_webhook_security_app",
@@ -1342,11 +1364,11 @@ const packageDocs: readonly PackageDoc[] = [
 const cliHighlights: readonly DocsHighlight[] = [
   {
     title: "Project bootstrap",
-    text: "The console client can scaffold a fresh XTaskJS application from the official typescript-starter and optionally install dependencies with npm, pnpm, yarn, or bun.",
+    text: "The console client can scaffold a fresh xTaskJS application from the official typescript-starter and optionally install dependencies with npm, pnpm, yarn, or bun.",
   },
   {
     title: "Artifact generation",
-    text: "The generate command emits controllers, services, repositories, DTOs, guards, middlewares, modules, resources, gateways, value objects, event-source scaffolds, and throttler helpers that follow upstream templates.",
+    text: "The generate command emits controllers, services, repositories, DTOs, guards, middlewares, modules, resources, gateways, value objects, event-source scaffolds, and throttler helpers that follow the official templates.",
   },
   {
     title: "Runtime cache operations",
@@ -1396,7 +1418,7 @@ const cliInstallDocs: readonly CliInstallDoc[] = [
 const cliCommandDocs: readonly CliCommandDoc[] = [
   {
     name: "create",
-    summary: "Bootstraps a new XTaskJS application from the official typescript-starter archive and can install dependencies immediately after scaffolding.",
+    summary: "Bootstraps a new xTaskJS application from the official typescript-starter archive and can install dependencies immediately after scaffolding.",
     usage: "xtask create <project-name> [directory] [options]",
     examples: [
       {
@@ -1411,7 +1433,7 @@ const cliCommandDocs: readonly CliCommandDoc[] = [
   },
   {
     name: "generate",
-    summary: "Emits feature-oriented source files inside an existing XTaskJS app, supporting controller, service, repository, controller-test, service-test, resource-tests, dto, guard, middleware, module, resource, gateway, value-object, event-aggregate, event-subscriber, throttle-guard, and throttle-config scaffolds.",
+    summary: "Emits feature-oriented source files inside an existing xTaskJS app, supporting controller, service, repository, controller-test, service-test, resource-tests, dto, guard, middleware, module, resource, gateway, value-object, event-aggregate, event-subscriber, throttle-guard, and throttle-config scaffolds.",
     usage: "xtask generate <type> <name> [options]",
     examples: [
       {
@@ -1445,7 +1467,7 @@ const cliCommandDocs: readonly CliCommandDoc[] = [
   },
   {
     name: "cache",
-    summary: "Manages an XTaskJS app cache using runtime admin endpoints, including model inspection, entry inspection, invalidation, and HTTP cache policy checks.",
+    summary: "Manages an xTaskJS app cache using runtime admin endpoints, including model inspection, entry inspection, invalidation, and HTTP cache policy checks.",
     usage: "xtask cache <subcommand> [options]",
     examples: [
       {
@@ -1640,7 +1662,7 @@ const cliNotes: readonly string[] = [
   "Generated DTOs assume class-validator is installed and may require class-transformer for richer validation pipelines.",
   "The cache command expects your app to expose management endpoints, typically by using createCacheManagementController({ path: \"/ops/cache\" }).",
   "The add command resolves aliases like cache or socket-io to official @xtaskjs packages and installs latest published versions, including @xtaskjs/testing, @xtaskjs/mcp, and @xtaskjs/bots.",
-  "The current upstream CLI surface does not ship a dedicated cache generator; scaffold a module or resource first, then add @xtaskjs/cache configuration and decorators inside the generated files.",
+  "The CLI does not ship a dedicated cache generator yet; scaffold a module or resource first, then add @xtaskjs/cache configuration and decorators inside the generated files.",
 ];
 
 const sampleDocs: readonly SampleDoc[] = [
@@ -5533,6 +5555,7 @@ export class DocumentationService {
 
     return {
       ...baseViewModel,
+      guide: getDocumentationGuide(locale, "introduction"),
       release: getDocumentationRelease(locale),
       packageCount: packageDocs.length,
       sampleCount: sampleDocs.length,
@@ -5540,7 +5563,7 @@ export class DocumentationService {
       highlights: localizeHighlights(locale, [
         {
           title: "Monorepo shape",
-          text: "The upstream xtask repository groups runtime packages and sample applications in one workspace so APIs, adapters, decorators, and integrations evolve together.",
+          text: "The xtask repository groups runtime packages and sample applications in one workspace so APIs, adapters, decorators, and integrations evolve together.",
         },
         {
           title: "Ecosystem repositories",
@@ -5696,10 +5719,18 @@ export class DocumentationService {
   getPackagesViewModel(): DocumentationPackagesViewModel {
     const locale = this.intl.getCurrentLocale();
 
+    const packages = localizePackageDocs(locale, packageDocs);
+
     return {
       ...this.getBaseViewModel("/documentation/packages"),
       packageCount: packageDocs.length,
-      packages: localizePackageDocs(locale, packageDocs),
+      packages,
+      categories: packageCategories(locale).map((category) => ({
+        title: category.title,
+        packages: category.slugs
+          .map((slug) => packages.find((entry) => entry.slug === slug))
+          .filter((entry): entry is PackageDoc => Boolean(entry)),
+      })),
     };
   }
 
@@ -5735,9 +5766,12 @@ export class DocumentationService {
     const localizedDeepDive = localizePackageDeepDive(locale, packageDeepDive);
     const release = getDocumentationRelease(locale);
     const change = release.packages.find((entry) => entry.slug === slug);
+    const pageInfo = describePackagePage(locale, slug);
 
     return {
       ...this.getBaseViewModel(`/documentation/packages/${slug}`),
+      pageGroup: pageInfo?.group,
+      pageLabel: pageInfo?.label ?? packageDoc.name,
       packageDoc: {
         ...packageDoc,
         ...localizedDeepDive,
@@ -5783,9 +5817,33 @@ export class DocumentationService {
     };
   }
 
+  getGuideViewModel(slug: GuideSlug): DocumentationGuideViewModel {
+    const locale = this.intl.getCurrentLocale();
+
+    return {
+      ...this.getBaseViewModel(`/documentation/${slug}`),
+      guide: getDocumentationGuide(locale, slug),
+    };
+  }
+
+  getUpgradeViewModel(): DocumentationUpgradeViewModel {
+    return {
+      ...this.getBaseViewModel("/documentation/upgrade"),
+      release: getDocumentationRelease(this.intl.getCurrentLocale()),
+    };
+  }
+
   private getBaseViewModel(currentHref: string): DocumentationViewModel {
-    return localizeDocumentationBase(this.intl.getCurrentLocale(), {
-      title: "xTaskjs Documentation",
+    const locale = this.intl.getCurrentLocale();
+    return {
+      ...this.getLocalizedPages(locale, currentHref),
+      ...buildDocsNavigation(locale, currentHref),
+    };
+  }
+
+  private getLocalizedPages(locale: string, currentHref: string) {
+    return localizeDocumentationBase(locale, {
+      title: "xTaskJS Documentation",
       repoUrl: "https://github.com/xtaskjs/xtask",
       docsPages: [
         {
@@ -5831,5 +5889,8 @@ export class DocumentationService {
   }
 }
 
+// Only link samples that the catalog documents, so every link has a target on the samples page.
 const splitSampleCoverage = (value: string): readonly string[] =>
-  Array.from(value.matchAll(/\b\d{2}-[a-z0-9_]+\b/gi), (match) => match[0]);
+  Array.from(value.matchAll(/\b\d{2}-[a-z0-9_]+\b/gi), (match) => match[0]).filter((name) =>
+    sampleDocs.some((sample) => sample.name === name)
+  );

@@ -1,91 +1,44 @@
-{{> site-header viewer=viewer}}
-
-<main class="spring-like-home docs-home">
-  <section class="docs-hero">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.packages.eyebrow"}}</p>
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#each categories}}<li><a href="#category-{{@index}}">{{title}}</a></li>{{/each}}
+  {{/inline}}
+  <article class="docs-prose" data-docs-filter-root>
+    <header class="docs-article-header">
       <h1>{{t "site.docs.packages.title"}}</h1>
-      <p>{{t "site.docs.packages.subtitle"}}</p>
-      <div class="hero-cta">
-        <a href="#package-catalog" class="cta-primary">{{t "site.docs.packages.browseCatalog"}}</a>
-        <a href="/documentation/decorators" class="cta-secondary">{{t "site.docs.packages.openDecorators"}}</a>
-      </div>
-      <p class="stack stack-inline">{{t "site.docs.packages.stats" count=packageCount}}</p>
-    </div>
-    <div class="docs-overview-grid">
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.packages.coreRuntime"}}</h3>
-        <p>{{t "site.docs.packages.coreRuntimeText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.packages.adapterLayer"}}</h3>
-        <p>{{t "site.docs.packages.adapterLayerText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.packages.integrations"}}</h3>
-        <p>{{t "site.docs.packages.integrationsText"}}</p>
-      </article>
-    </div>
-  </section>
+      <p class="docs-lead">{{t "site.docs.packages.subtitle"}}</p>
+      <p class="docs-meta">{{t "site.docs.packages.stats" count=packageCount}}</p>
+    </header>
 
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.packages.documentation"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
-        {{/each}}
-      </nav>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask</a></p>
-        <p>{{t "site.docs.packages.focus"}}</p>
-      </div>
-    </aside>
+    <div class="docs-filter-bar" id="package-catalog">
+      <input
+        type="search"
+        class="docs-filter-input"
+        data-docs-filter-input
+        data-docs-filter-target=".docs-package-search-item"
+        data-docs-filter-empty="#packages-no-results"
+        placeholder="{{t "site.docs.packages.searchPlaceholder"}}"
+        aria-label="{{t "site.docs.packages.searchAria"}}"
+      />
+    </div>
+    <p class="docs-filter-empty" id="packages-no-results" hidden>{{t "site.docs.packages.noResults"}}</p>
 
-    <div class="docs-content" data-docs-filter-root>
-      <section class="section docs-section" id="package-catalog">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.packages.catalogEyebrow"}}</p>
-          <h2>{{t "site.docs.packages.catalogTitle"}}</h2>
-        </div>
-        <div class="docs-filter-bar">
-          <input
-            type="search"
-            class="docs-filter-input"
-            data-docs-filter-input
-            data-docs-filter-target=".docs-package-search-item"
-            data-docs-filter-empty="#packages-no-results"
-            placeholder="{{t "site.docs.packages.searchPlaceholder"}}"
-            aria-label="{{t "site.docs.packages.searchAria"}}"
-          />
-        </div>
-        <p class="docs-filter-empty" id="packages-no-results" hidden>{{t "site.docs.packages.noResults"}}</p>
-        <div class="docs-package-grid">
-          {{#each packages}}
-            <details class="project-card docs-package-card docs-disclosure-card docs-package-search-item" data-docs-filter-item data-disclosure-key="package-{{slug}}"{{#if @first}} open{{/if}}>
-              <summary class="docs-disclosure-summary">
-                <p class="eyebrow">{{path}}</p>
-                <h3><a href="/documentation/packages/{{slug}}">{{name}}</a></h3>
-                <p>{{tagline}}</p>
-              </summary>
-              <div class="docs-disclosure-body">
-                <p class="docs-package-purpose">{{purpose}}</p>
-                <p class="docs-sample-chip">{{t "site.docs.packages.sampleCoverage" sample=sample}}</p>
-                <a href="/documentation/packages/{{slug}}" class="cta-secondary inline-btn docs-package-index-link">{{t "site.docs.packages.openPackage"}}</a>
-              </div>
-            </details>
-          {{/each}}
+    {{#each categories}}
+      <section class="docs-prose-section" id="category-{{@index}}">
+        <h2>{{title}}</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">{{t "site.docs.reader.package"}}</th><th scope="col">{{t "site.docs.reader.description"}}</th></tr></thead>
+            <tbody>
+              {{#each packages}}
+                <tr class="docs-package-search-item" data-docs-filter-item>
+                  <td><a href="/documentation/packages/{{slug}}"><code>{{name}}</code></a></td>
+                  <td>{{tagline}}</td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
         </div>
       </section>
-    </div>
-  </section>
-</main>
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>
+    {{/each}}
+  </article>
+{{/docs-shell}}

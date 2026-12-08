@@ -1,101 +1,58 @@
-{{> site-header viewer=viewer}}
-
-<main class="spring-like-home docs-home">
-  <section class="docs-hero">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.samples.eyebrow"}}</p>
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    <li><a href="#run">{{t "site.docs.reader.sampleRun"}}</a></li>
+    <li><a href="#samples">{{t "site.docs.reader.sampleCatalog"}}</a></li>
+  {{/inline}}
+  <article class="docs-prose" data-docs-filter-root>
+    <header class="docs-article-header">
       <h1>{{t "site.docs.samples.title"}}</h1>
-      <p>{{t "site.docs.samples.subtitle"}}</p>
-      <div class="hero-cta">
-        <a href="#samples" class="cta-primary">{{t "site.docs.samples.browseCatalog"}}</a>
-        <a href="/documentation/architecture" class="cta-secondary">{{t "site.docs.samples.openArchitecture"}}</a>
+      <p class="docs-lead">{{t "site.docs.samples.subtitle"}}</p>
+    </header>
+
+    <dl class="docs-link-list">
+      <div><dt>{{t "site.docs.samples.startSmall"}}</dt><dd>{{t "site.docs.samples.startSmallText"}}</dd></div>
+      <div><dt>{{t "site.docs.samples.swapAdapters"}}</dt><dd>{{t "site.docs.samples.swapAdaptersText"}}</dd></div>
+      <div><dt>{{t "site.docs.samples.addIntegrations"}}</dt><dd>{{t "site.docs.samples.addIntegrationsText"}}</dd></div>
+    </dl>
+
+    <section class="docs-prose-section" id="run">
+      <h2>{{t "site.docs.reader.sampleRun"}}</h2>
+      <p>{{t "site.docs.reader.sampleRunIntro"}}</p>
+      {{~> docs-code file="terminal" code="git clone https://github.com/xtaskjs/xtask.git
+cd xtask
+pnpm install
+pnpm build
+cd samples/01-new_app
+pnpm start"}}
+      {{~> docs-callout tone="hint" text=(t "site.docs.reader.sampleRunHint")}}
+    </section>
+
+    <section class="docs-prose-section" id="samples">
+      <h2>{{t "site.docs.reader.sampleCatalog"}}</h2>
+      <p class="docs-meta">{{t "site.docs.samples.stats" count=sampleCount}}</p>
+      <div class="docs-filter-bar">
+        <input
+          type="search"
+          class="docs-filter-input"
+          data-docs-filter-input
+          data-docs-filter-target=".docs-sample-search-item"
+          data-docs-filter-empty="#samples-no-results"
+          placeholder="{{t "site.docs.samples.searchPlaceholder"}}"
+          aria-label="{{t "site.docs.samples.searchAria"}}"
+        />
       </div>
-      <p class="stack stack-inline">{{t "site.docs.samples.stats" count=sampleCount}}</p>
-    </div>
-    <div class="docs-overview-grid">
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.samples.startSmall"}}</h3>
-        <p>{{t "site.docs.samples.startSmallText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.samples.swapAdapters"}}</h3>
-        <p>{{t "site.docs.samples.swapAdaptersText"}}</p>
-      </article>
-      <article class="feature-card docs-overview-card">
-        <h3>{{t "site.docs.samples.addIntegrations"}}</h3>
-        <p>{{t "site.docs.samples.addIntegrationsText"}}</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.samples.documentation"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
-        {{/each}}
-      </nav>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask</a></p>
-        <p>{{t "site.docs.samples.focus"}}</p>
-      </div>
-    </aside>
-
-    <div class="docs-content" data-docs-filter-root>
-      <section class="section docs-section" id="samples">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.samples.catalogEyebrow"}}</p>
-          <h2>{{t "site.docs.samples.catalogTitle"}}</h2>
+      <p class="docs-filter-empty" id="samples-no-results" hidden>{{t "site.docs.samples.noResults"}}</p>
+      {{#each samples}}
+        <div class="docs-subsection docs-sample-search-item" id="sample-{{name}}" data-docs-filter-item>
+          <h3><code>{{name}}</code></h3>
+          <p class="docs-meta">{{t "site.docs.reader.sampleStack"}}: {{stack}} · {{t "site.docs.reader.sampleFolder"}}: <code>{{folder}}</code></p>
+          <p>{{summary}}</p>
+          <h4>{{t "site.docs.samples.endpoints"}}</h4>
+          <ul>{{#each endpoints}}<li><code>{{this}}</code></li>{{/each}}</ul>
+          <h4>{{t "site.docs.samples.typicalFlow"}}</h4>
+          <ol>{{#each flow}}<li>{{this}}</li>{{/each}}</ol>
         </div>
-        <div class="docs-filter-bar">
-          <input
-            type="search"
-            class="docs-filter-input"
-            data-docs-filter-input
-            data-docs-filter-target=".docs-sample-search-item"
-            data-docs-filter-empty="#samples-no-results"
-            placeholder="{{t "site.docs.samples.searchPlaceholder"}}"
-            aria-label="{{t "site.docs.samples.searchAria"}}"
-          />
-        </div>
-        <p class="docs-filter-empty" id="samples-no-results" hidden>{{t "site.docs.samples.noResults"}}</p>
-        <div class="docs-sample-grid">
-          {{#each samples}}
-            <details class="feature-card docs-sample-card docs-disclosure-card docs-sample-search-item" data-docs-filter-item data-disclosure-key="sample-{{name}}" id="sample-{{name}}"{{#if @first}} open{{/if}}>
-              <summary class="docs-disclosure-summary">
-                <p class="eyebrow">{{folder}}</p>
-                <h3>{{name}}</h3>
-                <p>{{summary}}</p>
-                <p class="stack docs-install-chip">{{stack}}</p>
-              </summary>
-              <div class="docs-disclosure-body">
-                <h3>{{t "site.docs.samples.endpoints"}}</h3>
-                <ul class="docs-list">
-                  {{#each endpoints}}
-                    <li>{{this}}</li>
-                  {{/each}}
-                </ul>
-                <h3>{{t "site.docs.samples.typicalFlow"}}</h3>
-                <ol class="docs-list docs-list-numbered">
-                  {{#each flow}}
-                    <li>{{this}}</li>
-                  {{/each}}
-                </ol>
-              </div>
-            </details>
-          {{/each}}
-        </div>
-      </section>
-    </div>
-  </section>
-</main>
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>
+      {{/each}}
+    </section>
+  </article>
+{{/docs-shell}}

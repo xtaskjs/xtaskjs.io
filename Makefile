@@ -28,7 +28,7 @@ help: ## Show this help without starting services.
 
 ##@ Development and checks
 
-.PHONY: doctor install dev start manifest build build-production typecheck test test-unit test-integration test-e2e audit check health
+.PHONY: doctor install dev start manifest build build-production typecheck test test-unit test-integration test-e2e audit check health ready
 
 doctor: ## Check Node.js and the pinned pnpm version.
 	@node -e 'if (process.versions.node.split(".")[0] !== "22") { console.error("Use Node.js 22."); process.exit(1); }'
@@ -79,6 +79,10 @@ check: ## Run frozen install, typecheck, all tests and the production build.
 
 health: ## Check /health against URL (default: http://127.0.0.1:3000).
 	@curl --fail --silent --show-error --max-time 8 -- "$${URL%/}/health"
+	@printf '\n'
+
+ready: ## Check actual app readiness (default: http://127.0.0.1:3000).
+	@curl --fail --silent --show-error --max-time 8 -- "$${URL%/}/ready"
 	@printf '\n'
 
 ##@ Documentation

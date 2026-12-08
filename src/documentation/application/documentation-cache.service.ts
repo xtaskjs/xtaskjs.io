@@ -5,19 +5,23 @@ import {
   DocumentationArchitectureViewModel,
   DocumentationCliViewModel,
   DocumentationDecoratorsViewModel,
+  DocumentationGuideViewModel,
   DocumentationHubViewModel,
   DocumentationPackageDetailViewModel,
   DocumentationPackagesViewModel,
   DocumentationSamplesViewModel,
   DocumentationService,
+  DocumentationUpgradeViewModel,
 } from "./documentation.service";
+import type { GuideSlug } from "./documentation-guides";
 
 @CacheModel({
   name: "documentation-pages",
   driver: "redis",
   ttl: AppConfig.cache.documentationTtl,
   namespace: AppConfig.cache.namespace,
-  prefix: "documentation-pages",
+  // Bump the version whenever the view-model shape changes, so stale entries are never rendered.
+  prefix: "documentation-pages:v2",
 })
 export class DocumentationPageCacheModel {}
 
@@ -66,5 +70,18 @@ export class DocumentationCacheService {
   @Cacheable({ model: DocumentationPageCacheModel, key: (locale: string) => `decorators:${locale}` })
   async getDecoratorsViewModel(locale: string): Promise<DocumentationDecoratorsViewModel> {
     return this.documentationService.getDecoratorsViewModel();
+  }
+
+  @Cacheable({
+    model: DocumentationPageCacheModel,
+    key: (locale: string, slug: string) => `guide:${locale}:${slug}`,
+  })
+  async getGuideViewModel(locale: string, slug: GuideSlug): Promise<DocumentationGuideViewModel> {
+    return this.documentationService.getGuideViewModel(slug);
+  }
+
+  @Cacheable({ model: DocumentationPageCacheModel, key: (locale: string) => `upgrade:${locale}` })
+  async getUpgradeViewModel(locale: string): Promise<DocumentationUpgradeViewModel> {
+    return this.documentationService.getUpgradeViewModel();
   }
 }

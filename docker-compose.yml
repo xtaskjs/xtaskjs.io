@@ -56,6 +56,13 @@ services:
       - uploads_data:/app/public/uploads
       - ./var:/app/var
       - ${SSL_CERTS_DIR:-../certificado_xtaskjs.io}:/app/certs:ro
+    healthcheck:
+      test: ["CMD", "node", "scripts/docker-readiness.cjs"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 30s
+      start_interval: 500ms
     depends_on:
       db:
         condition: service_healthy
@@ -83,7 +90,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     restart: unless-stopped
 
   db:
@@ -97,7 +105,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-xtask} -d ${POSTGRES_DB:-xtaskjs}"]
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -Atqc 'SELECT 1'"]
+      start_period: 15s
+      start_interval: 500ms
       interval: 5s
       timeout: 5s
       retries: 12
@@ -110,6 +120,8 @@ services:
       - "${REDIS_PORT_MAPPING:-6379:6379}"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      start_period: 5s
+      start_interval: 500ms
       interval: 5s
       timeout: 5s
       retries: 12

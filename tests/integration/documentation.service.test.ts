@@ -358,3 +358,53 @@ test("DocumentationService exposes event-source samples in the catalog", () => {
     true
   );
 });
+test("DocumentationService builds a grouped sidebar with every package and a reading order", () => {
+  const service = createService("en-US");
+  const hub = service.getHubViewModel();
+  const packageLinks = hub.docsNav
+    .flatMap((group) => group.items)
+    .filter((item) => /^\/documentation\/packages\/[^/]+$/.test(item.href));
+
+  assert.equal(packageLinks.length, service.getPackagesViewModel().packageCount);
+  assert.equal(hub.docsNav[0]?.title, "Introduction");
+  assert.equal(hub.docsNav[0]?.hasCurrent, true);
+  assert.equal(hub.pager.previous, undefined);
+  assert.equal(hub.pager.next?.href, "/documentation/first-steps");
+
+  const controllers = service.getGuideViewModel("controllers");
+  assert.equal(controllers.pager.previous?.href, "/documentation/architecture");
+  assert.equal(controllers.pager.next?.href, "/documentation/providers");
+});
+
+test("DocumentationService package index groups every package once", () => {
+  const packages = service().getPackagesViewModel();
+  const slugs = packages.categories.flatMap((category) => category.packages.map((entry) => entry.slug));
+
+  assert.equal(new Set(slugs).size, packages.packageCount);
+  assert.equal(slugs.length, packages.packageCount);
+
+  function service() {
+    return createService("es-ES");
+  }
+});
+
+test("DocumentationService localizes guides and package page titles", () => {
+  const service = createService("es-ES");
+  const guide = service.getGuideViewModel("first-steps");
+
+  assert.equal(guide.guide.title, "Primeros pasos");
+  assert.ok(guide.guide.sections.some((section) => section.id === "manual-setup"));
+  assert.equal(service.getPackageDetailViewModel("cache")?.pageLabel, "Caché");
+  assert.equal(service.getPackageDetailViewModel("cache")?.pageGroup, "Técnicas");
+});
+
+test("DocumentationService only links samples that exist in the catalog", () => {
+  const service = createService("en-US");
+  const sampleNames = new Set(service.getSamplesViewModel().samples.map((sample) => sample.name));
+
+  for (const slug of service.getPackagesViewModel().packages.map((entry) => entry.slug)) {
+    for (const link of service.getPackageDetailViewModel(slug)?.sampleLinks ?? []) {
+      assert.ok(sampleNames.has(link.name), `${slug} -> ${link.name}`);
+    }
+  }
+});

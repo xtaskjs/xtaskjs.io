@@ -6,6 +6,7 @@ import { view } from "@xtaskjs/express-http";
 import { AppConfig } from "../../../shared/infrastructure/config/app-config";
 import { DocumentationCacheService } from "../../application/documentation-cache.service";
 import { SessionViewService } from "../../../auth/application/session-view.service";
+import type { GuideSlug } from "../../application/documentation-guides";
 
 @Service()
 @Controller("/documentation")
@@ -30,6 +31,41 @@ export class DocumentationController {
   async documentation(req: Request, res: Response): Promise<ReturnType<typeof view>> {
     return view("documentation", {
       ...(await this.documentationService.getHubViewModel(this.resolveLocale(res))),
+      viewer: await this.sessionViewService.getViewer(req, res),
+    });
+  }
+
+  private async guide(req: Request, res: Response, slug: GuideSlug): Promise<ReturnType<typeof view>> {
+    return view("documentation-guide", {
+      ...(await this.documentationService.getGuideViewModel(this.resolveLocale(res), slug)),
+      viewer: await this.sessionViewService.getViewer(req, res),
+    });
+  }
+
+  @Get("/first-steps")
+  async firstSteps(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    return this.guide(req, res, "first-steps");
+  }
+
+  @Get("/controllers")
+  async controllers(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    return this.guide(req, res, "controllers");
+  }
+
+  @Get("/providers")
+  async providers(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    return this.guide(req, res, "providers");
+  }
+
+  @Get("/lifecycle")
+  async lifecycle(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    return this.guide(req, res, "lifecycle");
+  }
+
+  @Get("/upgrade")
+  async upgrade(req: Request, res: Response): Promise<ReturnType<typeof view>> {
+    return view("documentation-upgrade", {
+      ...(await this.documentationService.getUpgradeViewModel(this.resolveLocale(res))),
       viewer: await this.sessionViewService.getViewer(req, res),
     });
   }

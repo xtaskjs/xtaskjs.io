@@ -1,0 +1,17 @@
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#each guide.sections}}<li><a href="#{{id}}">{{title}}</a></li>{{/each}}
+  {{/inline}}
+  <article class="docs-prose">
+    <header class="docs-article-header">
+      <h1>{{guide.title}}</h1>
+      <p class="docs-lead">{{docsInline guide.lead}}</p>
+    </header>
+    {{#each guide.sections}}
+      <section class="docs-prose-section" id="{{id}}">
+        <h2>{{title}}</h2>
+        {{~> docs-blocks}}
+      </section>
+    {{/each}}
+  </article>
+{{/docs-shell}}

@@ -1,244 +1,95 @@
-{{> site-header viewer=viewer}}
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    {{#if releaseNote}}<li><a href="#package-migration">{{releaseNote.heading}}</a></li>{{/if}}
+    <li><a href="#installation">{{t "site.docs.reader.installation"}}</a></li>
+    <li><a href="#overview">{{t "site.docs.reader.overview"}}</a></li>
+    <li><a href="#how-it-works">{{t "site.docs.reader.howItWorks"}}</a></li>
+    <li><a href="#getting-started">{{t "site.docs.reader.gettingStarted"}}</a></li>
+    <li><a href="#package-example">{{t "site.docs.reader.example"}}</a></li>
+    <li><a href="#works-with">{{t "site.docs.reader.worksWith"}}</a></li>
+    {{#if apiGroups.length}}<li><a href="#package-api">{{t "site.docs.reader.api"}}</a></li>{{/if}}
+    <li><a href="#package-samples">{{t "site.docs.reader.samples"}}</a></li>
+    {{#if relatedPackages.length}}<li><a href="#package-related">{{t "site.docs.reader.related"}}</a></li>{{/if}}
+  {{/inline}}
+  <article class="docs-prose">
+    <header class="docs-article-header">
+      <h1>{{pageLabel}}</h1>
+      <p class="docs-meta"><code>{{packageDoc.name}}</code> · <a href="{{packageRepoUrl}}" rel="noreferrer">{{t "site.docs.reader.editSource"}} ↗</a></p>
+      <p class="docs-lead">{{packageDoc.tagline}}</p>
+    </header>
 
-<main class="spring-like-home docs-home">
-  <section class="docs-hero docs-package-detail-hero">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.packages.eyebrow"}}</p>
-      <h1>{{packageDoc.name}}</h1>
-      <p>{{packageDoc.tagline}}</p>
-      <div class="hero-cta">
-        <a href="/documentation/packages" class="cta-primary">{{t "site.docs.packages.backToCatalog"}}</a>
-        <a href="{{packageRepoUrl}}" class="cta-secondary" target="_blank" rel="noreferrer">{{t "site.docs.packages.viewSource"}}</a>
-      </div>
-      <div class="docs-chip-list">
-        <span class="stack docs-install-chip">{{packageDoc.install}}</span>
-        <span class="stack docs-install-chip">{{t "site.docs.packages.packagePath"}}: {{packageDoc.path}}</span>
-      </div>
-    </div>
-    <article class="feature-card docs-package-summary-card">
-      <p class="eyebrow">{{t "site.docs.packages.atAGlanceEyebrow"}}</p>
-      <h2>{{t "site.docs.packages.atAGlanceTitle"}}</h2>
-      <p class="docs-package-purpose">{{packageDoc.purpose}}</p>
-      <div class="docs-two-column">
-        <div>
-          <h3>{{t "site.docs.packages.whatItProvides"}}</h3>
-          <ul class="docs-list">
-            {{#each packageDoc.features}}
-              <li>{{this}}</li>
-            {{/each}}
-          </ul>
-        </div>
-        <div>
-          <h3>{{t "site.docs.packages.howItFits"}}</h3>
-          <ul class="docs-list">
-            {{#each packageDoc.integration}}
-              <li>{{this}}</li>
-            {{/each}}
-          </ul>
-        </div>
-      </div>
-    </article>
-  </section>
+    <p>{{packageDoc.purpose}}</p>
 
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.packages.documentation"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
+    {{#if releaseNote}}
+      <aside class="docs-callout docs-callout-warning" id="package-migration">
+        <p><strong class="docs-callout-label">{{releaseNote.heading}} · v{{releaseNote.version}}</strong> {{releaseNote.text}}</p>
+        <p><a href="/documentation/upgrade#upgrade-{{releaseNote.slug}}">{{releaseNote.guideLabel}}</a></p>
+      </aside>
+    {{/if}}
+
+    <section class="docs-prose-section" id="installation">
+      <h2>{{t "site.docs.reader.installation"}}</h2>
+      {{~> docs-code code=packageDoc.install file="terminal"}}
+    </section>
+
+    <section class="docs-prose-section" id="overview">
+      <h2>{{t "site.docs.reader.overview"}}</h2>
+      <ul>{{#each packageDoc.features}}<li>{{this}}</li>{{/each}}</ul>
+    </section>
+
+    <section class="docs-prose-section" id="how-it-works">
+      <h2>{{t "site.docs.reader.howItWorks"}}</h2>
+      <dl class="docs-link-list">
+        {{#each packageDoc.lifecycle}}<div><dt>{{title}}</dt><dd>{{text}}</dd></div>{{/each}}
+      </dl>
+    </section>
+
+    <section class="docs-prose-section" id="getting-started">
+      <h2>{{t "site.docs.reader.gettingStarted"}}</h2>
+      <dl class="docs-link-list">
+        {{#each packageDoc.usage}}<div><dt>{{title}}</dt><dd>{{text}}</dd></div>{{/each}}
+      </dl>
+    </section>
+
+    <section class="docs-prose-section" id="package-example">
+      <h2>{{t "site.docs.reader.example"}}</h2>
+      <p>{{packageDoc.exampleTitle}}:</p>
+      {{~> docs-code code=packageDoc.exampleCode file=packageDoc.exampleTitle}}
+    </section>
+
+    <section class="docs-prose-section" id="works-with">
+      <h2>{{t "site.docs.reader.worksWith"}}</h2>
+      <ul>{{#each packageDoc.integration}}<li>{{this}}</li>{{/each}}</ul>
+    </section>
+
+    {{#if apiGroups.length}}
+      <section class="docs-prose-section" id="package-api">
+        <h2>{{t "site.docs.reader.api"}}</h2>
+        <p>{{t "site.docs.reader.apiIntro"}}</p>
+        {{#each apiGroups}}
+          <h3>{{title}}</h3>
+          <p class="docs-api-exports">{{#each exports}}<code>{{this}}</code>{{/each}}</p>
         {{/each}}
-      </nav>
-      <div class="docs-sidebar-focus">
-        <p class="eyebrow">{{t "site.docs.hub.onThisPage"}}</p>
-        <nav class="docs-sidebar-nav docs-sidebar-nav-featured" aria-label="{{t "site.docs.hub.onThisPage"}}">
-          <a href="#package-runtime">{{t "site.docs.packages.runtimeChartTitle"}}</a>
-          <a href="#package-flow">{{t "site.docs.packages.flowTitle"}}</a>
-          <a href="#package-api">{{t "site.docs.packages.apiTitle"}}</a>
-          <a href="#package-usage">{{t "site.docs.packages.usageTitle"}}</a>
-          <a href="#package-example">{{t "site.docs.packages.exampleTitle"}}</a>
-          <a href="#package-samples">{{t "site.docs.packages.samplesTitle"}}</a>
-          <a href="#package-related">{{t "site.docs.packages.relatedTitle"}}</a>
-        </nav>
-      </div>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask</a></p>
-        <p>{{t "site.docs.packages.focus"}}</p>
-      </div>
-    </aside>
+      </section>
+    {{/if}}
 
-    <div class="docs-content">
-      {{#if releaseNote}}
-        <section class="section docs-section" id="package-migration">
-          <article class="feature-card">
-            <h2>{{releaseNote.heading}} · {{releaseNote.version}}</h2>
-            <p>{{releaseNote.text}}</p>
-            <a href="/documentation#upgrade">{{releaseNote.guideLabel}}</a>
-          </article>
-        </section>
+    <section class="docs-prose-section" id="package-samples">
+      <h2>{{t "site.docs.reader.samples"}}</h2>
+      {{#if sampleLinks.length}}
+        <p>{{t "site.docs.reader.samplesIntro"}}</p>
+        <ul>{{#each sampleLinks}}<li><a href="{{href}}"><code>{{name}}</code></a></li>{{/each}}</ul>
+      {{else}}
+        <p>{{packageDoc.sample}}</p>
       {{/if}}
+    </section>
 
-      <section class="section docs-section" id="package-runtime">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-runtime" open>
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.runtimeChartEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.runtimeChartTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-score-grid">
-              {{#each packageDoc.runtimeChart}}
-                <article class="feature-card docs-score-card">
-                  <div class="docs-score-header">
-                    <h3>{{label}}</h3>
-                    <span>{{t "site.docs.packages.scoreLabel" score=score}}</span>
-                  </div>
-                  <div class="docs-score-bar" style="--score: {{score}};">
-                    <span class="docs-score-fill"></span>
-                  </div>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
+    {{#if relatedPackages.length}}
+      <section class="docs-prose-section" id="package-related">
+        <h2>{{t "site.docs.reader.related"}}</h2>
+        <dl class="docs-link-list">
+          {{#each relatedPackages}}<div><dt><a href="{{href}}"><code>{{name}}</code></a></dt><dd>{{tagline}}</dd></div>{{/each}}
+        </dl>
       </section>
-
-      <section class="section docs-section" id="package-flow">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-flow">
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.flowEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.flowTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-diagram-flow">
-              {{#each packageDoc.lifecycle}}
-                <article class="feature-card docs-stage-card docs-flow-diagram-card">
-                  <h3>{{title}}</h3>
-                  <p>{{text}}</p>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="section docs-section" id="package-api">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-api" open>
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.apiEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.apiTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-api-grid">
-              {{#each apiGroups}}
-                <article class="feature-card docs-api-card">
-                  <div class="docs-api-card-head">
-                    <h3>{{title}}</h3>
-                  </div>
-                  <ul class="docs-list docs-api-list">
-                    {{#each exports}}
-                      <li><span>{{this}}</span></li>
-                    {{/each}}
-                  </ul>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="section docs-section" id="package-usage">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-usage">
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.usageEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.usageTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-stage-grid">
-              {{#each packageDoc.usage}}
-                <article class="feature-card docs-stage-card">
-                  <h3>{{title}}</h3>
-                  <p>{{text}}</p>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="section docs-section" id="package-example">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.packages.exampleEyebrow"}}</p>
-          <h2>{{t "site.docs.packages.exampleTitle"}}</h2>
-        </div>
-        <article class="feature-card docs-package-panel">
-          <div class="docs-code-block">
-            <div class="docs-code-header">{{packageDoc.exampleTitle}}</div>
-            <pre><code>{{packageDoc.exampleCode}}</code></pre>
-          </div>
-        </article>
-      </section>
-
-      <section class="section docs-section" id="package-samples">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-samples">
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.samplesEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.samplesTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <p class="stack docs-install-chip">{{t "site.docs.packages.referenceSamples" sample=packageDoc.sample}}</p>
-            <div class="docs-package-grid docs-related-grid">
-              {{#each sampleLinks}}
-                <article class="project-card docs-package-card docs-related-card">
-                  <p class="eyebrow">samples</p>
-                  <h3>{{name}}</h3>
-                  <a href="{{href}}" class="cta-secondary inline-btn">{{t "site.docs.packages.openSample"}}</a>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="section docs-section" id="package-related">
-        <details class="feature-card docs-disclosure-card" data-disclosure-key="package-detail-related">
-          <summary class="docs-disclosure-summary">
-            <div class="docs-section-heading">
-              <p class="eyebrow">{{t "site.docs.packages.relatedEyebrow"}}</p>
-              <h2>{{t "site.docs.packages.relatedTitle"}}</h2>
-            </div>
-          </summary>
-          <div class="docs-disclosure-body">
-            <div class="docs-package-grid docs-related-grid">
-              {{#each relatedPackages}}
-                <article class="project-card docs-package-card docs-related-card">
-                  <p class="eyebrow">{{path}}</p>
-                  <h3><a href="{{href}}">{{name}}</a></h3>
-                  <p>{{tagline}}</p>
-                  <a href="{{href}}" class="cta-secondary inline-btn">{{t "site.docs.packages.openRelatedPackage"}}</a>
-                </article>
-              {{/each}}
-            </div>
-          </div>
-        </details>
-      </section>
-    </div>
-  </section>
-</main>
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="/logo.svg" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>
+    {{/if}}
+  </article>
+{{/docs-shell}}

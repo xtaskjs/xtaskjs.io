@@ -1,6 +1,12 @@
-{{> site-header viewer=viewer}}
-
-<main class="spring-like-home docs-home docs-cli-home">
+{{#> docs-shell}}
+  {{#*inline "docs-toc"}}
+    <li><a href="#install">{{t "site.docs.reader.cliInstall"}}</a></li>
+    <li><a href="#commands">{{t "site.docs.reader.cliCommands"}}</a></li>
+    {{#each commands}}<li class="docs-toc-sub"><a href="#command-{{name}}">{{../binaryName}} {{name}}</a></li>{{/each}}
+    <li><a href="#options">{{t "site.docs.reader.cliOptions"}}</a></li>
+    <li><a href="#troubleshooting">{{t "site.docs.reader.cliTroubleshooting"}}</a></li>
+    <li><a href="#notes">{{t "site.docs.reader.cliNotes"}}</a></li>
+  {{/inline}}
   {{#if cliPilotAssets}}
     <noscript>
       <nav class="language-switcher" aria-label="{{t "site.header.languageLabel"}}">
@@ -10,172 +16,83 @@
       </nav>
     </noscript>
   {{/if}}
-  <section class="docs-hero">
-    <div class="hero-copy docs-hero-copy">
-      <p class="eyebrow">{{t "site.docs.cli.eyebrow"}}</p>
+  <article class="docs-prose">
+    <header class="docs-article-header">
       <h1>{{t "site.docs.cli.title"}}</h1>
-      <p>{{t "site.docs.cli.subtitle"}}</p>
-      <div class="hero-cta">
-        <a href="#install" class="cta-primary">{{t "site.docs.cli.openInstall"}}</a>
-        <a href="/documentation/samples" class="cta-secondary">{{t "site.docs.cli.openSamples"}}</a>
-      </div>
-      <p class="stack stack-inline">{{t "site.docs.cli.stats" commands=commandCount optionGroups=optionGroupCount}}</p>
-    </div>
-    <div class="docs-overview-grid">
-      {{#each highlights}}
-        <article class="feature-card docs-overview-card">
+      <p class="docs-meta"><code>{{packageName}}</code> · <a href="{{repoUrl}}" rel="noreferrer">{{t "site.docs.reader.editSource"}} ↗</a></p>
+      <p class="docs-lead">{{t "site.docs.cli.subtitle"}}</p>
+    </header>
+
+    <dl class="docs-link-list">
+      {{#each highlights}}<div><dt>{{title}}</dt><dd>{{text}}</dd></div>{{/each}}
+    </dl>
+
+    <section class="docs-prose-section" id="install">
+      <h2>{{t "site.docs.reader.cliInstall"}}</h2>
+      {{#each installDocs}}
+        <div{{#if @first}}{{#if @root.cliPilotIsland}} data-cli-copy="{{@root.cliPilotIsland.module}}"{{/if}}{{/if}}>
           <h3>{{title}}</h3>
           <p>{{text}}</p>
-        </article>
+          {{~> docs-code code=command file="terminal"}}
+          {{#if @first}}{{#if @root.cliPilotIsland}}
+            <details data-cli-copy-panel>
+              <summary>{{t "site.docs.cli.copyPanel"}}</summary>
+              <p>{{t "site.docs.cli.copyManually"}}</p>
+              <div data-cli-copy-controls hidden>
+                <button class="cta-secondary" type="button" data-cli-copy-button>{{t "site.docs.cli.copyButton"}}</button>
+                <p role="status" data-cli-copy-status data-success="{{t "site.docs.cli.copySuccess"}}" data-error="{{t "site.docs.cli.copyError"}}"></p>
+              </div>
+            </details>
+          {{/if}}{{/if}}
+        </div>
       {{/each}}
-    </div>
-  </section>
+    </section>
 
-  <section class="docs-layout">
-    <aside class="docs-sidebar-card">
-      <p class="eyebrow">{{t "site.docs.cli.documentation"}}</p>
-      <nav class="docs-sidebar-nav" aria-label="{{t "site.docs.hub.documentationSections"}}">
-        {{#each docsPages}}
-          <a href="{{href}}"{{#if isCurrent}} class="is-current"{{/if}}>{{label}}</a>
-        {{/each}}
-      </nav>
-      <div class="docs-sidebar-meta">
-        <p>{{t "site.docs.hub.repo"}} <a href="{{repoUrl}}" target="_blank" rel="noreferrer">xtaskjs/xtask-cli</a></p>
-        <p>{{t "site.docs.cli.binary"}} {{binaryName}}</p>
-        <p>{{t "site.docs.cli.package"}} {{packageName}}</p>
-        <p>{{t "site.docs.cli.focus"}}</p>
-      </div>
-    </aside>
-
-    <div class="docs-content">
-      <section class="section docs-section" id="install">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.cli.installEyebrow"}}</p>
-          <h2>{{t "site.docs.cli.installTitle"}}</h2>
-        </div>
-        <div class="docs-package-grid">
-          {{#each installDocs}}
-            <article class="feature-card docs-package-panel"{{#if @first}}{{#if @root.cliPilotIsland}} data-cli-copy="{{@root.cliPilotIsland.module}}"{{/if}}{{/if}}>
-              <h3>{{title}}</h3>
-              <p>{{text}}</p>
-              <div class="docs-code-block"><pre><code>{{command}}</code></pre></div>
-              {{#if @first}}{{#if @root.cliPilotIsland}}
-                <details data-cli-copy-panel>
-                  <summary>{{t "site.docs.cli.copyPanel"}}</summary>
-                  <p>{{t "site.docs.cli.copyManually"}}</p>
-                  <div data-cli-copy-controls hidden>
-                    <button class="cta-secondary" type="button" data-cli-copy-button>{{t "site.docs.cli.copyButton"}}</button>
-                    <p role="status" data-cli-copy-status data-success="{{t "site.docs.cli.copySuccess"}}" data-error="{{t "site.docs.cli.copyError"}}"></p>
-                  </div>
-                </details>
-              {{/if}}{{/if}}
-            </article>
+    <section class="docs-prose-section" id="commands">
+      <h2>{{t "site.docs.reader.cliCommands"}}</h2>
+      {{#each commands}}
+        <div class="docs-subsection" id="command-{{name}}">
+          <h3><code>{{../binaryName}} {{name}}</code></h3>
+          <p>{{summary}}</p>
+          {{~> docs-code code=usage file=(t "site.docs.cli.usageLabel")}}
+          <h4>{{t "site.docs.cli.examplesLabel"}}</h4>
+          {{#each examples}}
+            <p>{{title}}:</p>
+            {{~> docs-code code=command}}
           {{/each}}
         </div>
-      </section>
+      {{/each}}
+    </section>
 
-      <section class="section docs-section" id="commands">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.cli.commandsEyebrow"}}</p>
-          <h2>{{t "site.docs.cli.commandsTitle"}}</h2>
+    <section class="docs-prose-section" id="options">
+      <h2>{{t "site.docs.reader.cliOptions"}}</h2>
+      {{#each optionGroups}}
+        <h3>{{title}}</h3>
+        <p>{{description}}</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">{{t "site.docs.reader.option"}}</th><th scope="col">{{t "site.docs.reader.description"}}</th></tr></thead>
+            <tbody>
+              {{#each options}}<tr><td><code>{{flag}}</code></td><td>{{description}}</td></tr>{{/each}}
+            </tbody>
+          </table>
         </div>
-        <div class="docs-cli-disclosures">
-          {{#each commands}}
-            <details class="feature-card docs-decorator-card docs-disclosure-card" data-disclosure-key="cli-command-{{name}}"{{#if @first}} open{{/if}}>
-              <summary class="docs-disclosure-summary">
-                <div class="docs-tag-row">
-                  <span class="docs-pill">{{../binaryName}}</span>
-                  <span class="docs-pill">{{name}}</span>
-                </div>
-                <h3>{{name}}</h3>
-                <p>{{summary}}</p>
-              </summary>
-              <div class="docs-disclosure-body">
-                <div class="docs-code-block">
-                  <div class="docs-code-header">{{t "site.docs.cli.usageLabel"}}</div>
-                  <pre><code>{{usage}}</code></pre>
-                </div>
-                <h3>{{t "site.docs.cli.examplesLabel"}}</h3>
-                {{#each examples}}
-                  <div class="docs-code-block">
-                    <div class="docs-code-header">{{title}}</div>
-                    <pre><code>{{command}}</code></pre>
-                  </div>
-                {{/each}}
-              </div>
-            </details>
-          {{/each}}
-        </div>
-      </section>
+      {{/each}}
+    </section>
 
-      <section class="section docs-section" id="options">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.cli.optionsEyebrow"}}</p>
-          <h2>{{t "site.docs.cli.optionsTitle"}}</h2>
-        </div>
-        <div class="docs-cli-disclosures">
-          {{#each optionGroups}}
-            <details class="feature-card docs-api-card docs-disclosure-card" data-disclosure-key="cli-options-{{title}}"{{#if @first}} open{{/if}}>
-              <summary class="docs-disclosure-summary">
-                <div class="docs-api-card-head">
-                  <h3>{{title}}</h3>
-                  <p>{{description}}</p>
-                </div>
-              </summary>
-              <div class="docs-disclosure-body">
-                <ul class="docs-api-list">
-                  {{#each options}}
-                    <li>
-                      <span>{{flag}}</span>
-                      <p>{{description}}</p>
-                    </li>
-                  {{/each}}
-                </ul>
-              </div>
-            </details>
-          {{/each}}
-        </div>
-      </section>
+    <section class="docs-prose-section" id="troubleshooting">
+      <h2>{{t "site.docs.reader.cliTroubleshooting"}}</h2>
+      <p>{{t "site.docs.cli.troubleshootingTitle"}}:</p>
+      <dl class="docs-link-list">
+        {{#each troubleshooting}}<div><dt>{{title}}</dt><dd>{{text}}</dd></div>{{/each}}
+      </dl>
+    </section>
 
-      <section class="section docs-section" id="troubleshooting">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.cli.troubleshootingEyebrow"}}</p>
-          <h2>{{t "site.docs.cli.troubleshootingTitle"}}</h2>
-        </div>
-        <div class="docs-flow-rail compact">
-          {{#each troubleshooting}}
-            <article class="docs-flow-step compact">
-              <h3>{{title}}</h3>
-              <p>{{text}}</p>
-            </article>
-          {{/each}}
-        </div>
-      </section>
-
-      <section class="section docs-section" id="notes">
-        <div class="docs-section-heading">
-          <p class="eyebrow">{{t "site.docs.cli.notesEyebrow"}}</p>
-          <h2>{{t "site.docs.cli.notesTitle"}}</h2>
-        </div>
-        <article class="feature-card">
-          <ul class="docs-list">
-            {{#each notes}}
-              <li>{{this}}</li>
-            {{/each}}
-          </ul>
-        </article>
-      </section>
-    </div>
-  </section>
-</main>
+    <section class="docs-prose-section" id="notes">
+      <h2>{{t "site.docs.reader.cliNotes"}}</h2>
+      <ul>{{#each notes}}<li>{{this}}</li>{{/each}}</ul>
+    </section>
+  </article>
+{{/docs-shell}}
 
 {{#if cliPilotIsland}}<script type="module" src="{{cliPilotIsland.loader}}"></script>{{/if}}
-
-<footer class="global-footer">
-  <div class="footer-wrap">
-    <a href="/" class="footer-brand" aria-label="xTaskjs home">
-      <img src="{{#if cliPilotAssets}}{{cliPilotAssets.logo}}{{else}}/logo.svg{{/if}}" alt="xTaskjs logo" class="footer-brand-logo" />
-      <p class="footer-brand-copy">{{t "site.footer.builtWith"}}</p>
-    </a>
-  </div>
-</footer>

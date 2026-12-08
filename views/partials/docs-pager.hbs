@@ -1,0 +1,16 @@
+{{#if pager}}
+  <nav class="docs-pager" aria-label="{{pager.previousLabel}} / {{pager.nextLabel}}">
+    {{#if pager.previous}}
+      <a class="docs-pager-link docs-pager-previous" href="{{pager.previous.href}}" rel="prev">
+        <span>← {{pager.previousLabel}}</span>
+        <strong>{{pager.previous.label}}</strong>
+      </a>
+    {{/if}}
+    {{#if pager.next}}
+      <a class="docs-pager-link docs-pager-next" href="{{pager.next.href}}" rel="next">
+        <span>{{pager.nextLabel}} →</span>
+        <strong>{{pager.next.label}}</strong>
+      </a>
+    {{/if}}
+  </nav>
+{{/if}}
