@@ -35,8 +35,45 @@
         <label for="summary">{{t "admin.news.form.summary"}}</label>
         <textarea id="summary" name="summary" rows="3" required>{{news.summary}}</textarea>
 
-        <label for="content">{{t "admin.news.form.content"}}</label>
-        <textarea id="content" name="content" rows="8" required>{{news.content}}</textarea>
+        <div
+          class="news-editor"
+          data-news-editor
+          data-preview-url="/admin/news/preview"
+          data-preview-loading="{{t "admin.news.editor.loading"}}"
+          data-preview-empty="{{t "admin.news.editor.empty"}}"
+          data-preview-error="{{t "admin.news.editor.previewError"}}"
+          data-file-error="{{t "admin.news.editor.fileError"}}"
+          data-limit-error="{{t "admin.news.editor.limitError"}}"
+          data-link-label="{{t "admin.news.editor.linkLabel"}}"
+        >
+          <label for="content">{{t "admin.news.form.content"}}</label>
+          <p id="news-editor-help" class="news-editor-help">{{t "admin.news.editor.help"}}</p>
+
+          <div class="news-editor-controls" data-editor-controls hidden>
+            <div class="news-editor-mode">
+              <button type="button" data-editor-mode="write" aria-controls="news-editor-source" aria-pressed="true">{{t "admin.news.editor.write"}}</button>
+              <button type="button" data-editor-mode="preview" aria-controls="news-editor-preview" aria-pressed="false">{{t "admin.news.editor.preview"}}</button>
+            </div>
+            <button type="button" data-editor-import>{{t "admin.news.editor.import"}}</button>
+            <input type="file" accept=".md,.markdown,text/markdown" data-editor-file hidden aria-label="{{t "admin.news.editor.import"}}" />
+          </div>
+
+          <div id="news-editor-source">
+            <div class="news-editor-toolbar" role="group" aria-label="{{t "admin.news.editor.format"}}" data-editor-controls hidden>
+              <button type="button" data-editor-command="heading">{{t "admin.news.editor.heading"}}</button>
+              <button type="button" data-editor-command="bold"><strong>{{t "admin.news.editor.bold"}}</strong></button>
+              <button type="button" data-editor-command="italic"><em>{{t "admin.news.editor.italic"}}</em></button>
+              <button type="button" data-editor-command="list">{{t "admin.news.editor.list"}}</button>
+              <button type="button" data-editor-command="ordered">{{t "admin.news.editor.ordered"}}</button>
+              <button type="button" data-editor-command="quote">{{t "admin.news.editor.quote"}}</button>
+              <button type="button" data-editor-command="code">{{t "admin.news.editor.code"}}</button>
+              <button type="button" data-editor-command="link">{{t "admin.news.editor.link"}}</button>
+            </div>
+            <textarea id="content" name="content" rows="13" maxlength="{{newsMarkdownLimit}}" aria-describedby="news-editor-help" required>{{news.content}}</textarea>
+          </div>
+          <div id="news-editor-preview" class="news-editor-preview news-prose" role="region" aria-label="{{t "admin.news.editor.preview"}}" hidden></div>
+          <p class="news-editor-status" role="status" data-editor-status></p>
+        </div>
 
         <label for="image">{{t "admin.news.form.image"}}</label>
         {{#if news.imageUrl}}
@@ -55,8 +92,10 @@
           {{t "admin.news.form.publish"}}
         </label>
 
-        <button type="submit" class="cta-primary btn-full">{{#if news.id}}{{t "admin.news.form.saveAction"}}{{else}}{{t "admin.news.form.publishAction"}}{{/if}}</button>
+        <button type="submit" class="cta-primary btn-full">{{#if news.id}}{{t "admin.news.form.saveAction"}}{{else}}{{t "admin.news.editor.createAction"}}{{/if}}</button>
       </form>
     </article>
   </section>
 </main>
+
+<script src="/news-editor.js" defer></script>

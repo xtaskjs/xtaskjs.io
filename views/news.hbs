@@ -23,7 +23,7 @@
               <p class="news-meta">{{t "site.news.published" date=(formatDateTime createdAt)}}</p>
             </header>
             <p class="news-summary">{{summary}}</p>
-            <p class="news-content">{{content}}</p>
+            <div class="news-content news-prose">{{newsMarkdown content}}</div>
           </article>
         {{/each}}
       {{else}}

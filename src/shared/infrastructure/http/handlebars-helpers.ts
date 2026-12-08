@@ -1,4 +1,5 @@
 import Handlebars from "handlebars";
+import { NEWS_MARKDOWN_LIMIT, renderNewsMarkdown } from "../../../news/infrastructure/http/news-markdown";
 import { InternationalizationService } from "@xtaskjs/internationalization";
 
 const internationalization = new InternationalizationService();
@@ -61,6 +62,9 @@ export const handlebarsHelpers = {
   gt: (a: number, b: number): boolean => a > b,
   ne: (a: unknown, b: unknown): boolean => a !== b,
   docsInline: (value: unknown): Handlebars.SafeString => renderDocsInline(value),
+  newsMarkdownLimit: (): number => NEWS_MARKDOWN_LIMIT,
+  newsMarkdown: (value: unknown): Handlebars.SafeString =>
+    new Handlebars.SafeString(renderNewsMarkdown(typeof value === "string" ? value : "")),
   eq: (a: unknown, b: unknown): boolean => a === b,
   ternary: (condition: unknown, whenTrue: unknown, whenFalse: unknown): unknown =>
     condition ? whenTrue : whenFalse,

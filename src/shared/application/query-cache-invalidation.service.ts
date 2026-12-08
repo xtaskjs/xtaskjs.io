@@ -24,7 +24,10 @@ export class QueryCacheInvalidationService {
       return;
     }
 
-    await cache.clear(NewsQueryCacheModel);
+    // Delete each key through CacheService: the installed Redis adapter's batch
+    // clear can leave entries behind when several news queries are cached.
+    const keys = await cache.keys(NewsQueryCacheModel);
+    await Promise.all(keys.map((key) => cache.delete(NewsQueryCacheModel, key)));
   }
 
   async clearUserQueries(): Promise<void> {

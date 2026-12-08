@@ -242,7 +242,7 @@ const renderValidationView = async (
         news: {
           title: toNormalizedText(body.title),
           summary: toNormalizedText(body.summary),
-          content: toNormalizedText(body.content),
+          content: typeof body.content === "string" ? body.content : "",
           isPublished: toBoolean(body.isPublished),
         },
       });
@@ -260,7 +260,7 @@ const renderValidationView = async (
           id: Number(body.id || 0) || undefined,
           title: toNormalizedText(body.title),
           summary: toNormalizedText(body.summary),
-          content: toNormalizedText(body.content),
+          content: typeof body.content === "string" ? body.content : "",
           isPublished: toBoolean(body.isPublished),
         },
       });

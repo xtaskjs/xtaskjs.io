@@ -21,7 +21,7 @@ const { Client } = require("pg") as {
     connectionTimeoutMillis: number;
   }) => {
     connect(): Promise<void>;
-    query(sql: string): Promise<unknown>;
+    query(sql: string, values?: unknown[]): Promise<unknown>;
     end(): Promise<void>;
   };
 };
@@ -790,4 +790,93 @@ test("registration requires privacy consent before creating an account", { timeo
   assert.equal(registerResponse.status, 400);
   assert.match(html, /You must accept the Privacy Policy to create an account\./);
   assert.match(html, /href="\/privacy"/);
+});
+test("admin previews, saves, edits and publishes a Markdown news item", { timeout: 240_000 }, async (t) => {
+  if (!await isDockerAvailable()) {
+    t.skip("Docker is not available");
+    return;
+  }
+  const app = await startDocsApp();
+  const client = new Client({
+    host: app.postgres.host,
+    port: app.postgres.port,
+    database: app.postgres.database,
+    user: app.postgres.username,
+    password: app.postgres.password,
+    connectionTimeoutMillis: 2000,
+  });
+  t.after(async () => {
+    await client.end().catch(() => undefined);
+    await app.stop();
+  });
+  await waitForDocsPage(app, "/ready");
+  await client.connect();
+
+  const { rows: [admin] } = await client.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1") as {
+    rows: Array<{ id: number }>;
+  };
+  assert.ok(admin);
+  const token = jsonwebtoken.sign(
+    { id: admin.id, sub: String(admin.id), typ: "app-session" },
+    AppConfig.security.jwtSecret,
+    { algorithm: "HS256", expiresIn: 120, issuer: AppConfig.security.issuer },
+  );
+  const cookie = SESSION_COOKIE_NAME + "=" + token;
+  const title = "Markdown fixture for the news editor";
+  const content = "## Release notes\n\nA **Markdown** body.";
+  const previewPath = app.publicUrl + "/admin/news/preview";
+  const request = { method: "POST", body: JSON.stringify({ content }), redirect: "manual" } as const;
+
+  const anonymous = await fetch(previewPath, {
+    ...request, headers: { "content-type": "application/json" },
+  });
+  assert.equal(anonymous.status, 401);
+
+  const editor = await fetch(app.publicUrl + "/admin/news/new", {
+    headers: { cookie, "accept-language": "es-ES" },
+  });
+  assert.equal(editor.status, 200);
+  const formHtml = await editor.text();
+  assert.match(formHtml, /data-news-editor/);
+  assert.match(formHtml, /Importar \.md/);
+  assert.doesNotMatch(formHtml, /name="isPublished"[^>]*checked/);
+
+  const preview = await fetch(previewPath, {
+    ...request, headers: { cookie, "content-type": "application/json" },
+  });
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get("cache-control"), "no-store");
+  const { html } = await preview.json() as { html: string };
+  assert.match(html, /<h2>Release notes<\/h2>/);
+  assert.match(html, /<strong>Markdown<\/strong>/);
+
+  const create = await fetch(app.publicUrl + "/admin/news", {
+    method: "POST", headers: { cookie }, redirect: "manual",
+    body: new URLSearchParams({ title, summary: "Short plain text summary", content }),
+  });
+  assert.equal(create.status, 302);
+  assert.match(create.headers.get("location") || "", /message=created/);
+  const draftFeed = await fetch(app.publicUrl + "/news");
+  assert.doesNotMatch(await draftFeed.text(), /Markdown fixture for the news editor/);
+
+  const { rows: [saved] } = await client.query("SELECT id, content FROM news WHERE title = $1", [title]) as {
+    rows: Array<{ id: number; content: string }>;
+  };
+  assert.equal(saved.content, content);
+  const edit = await fetch(app.publicUrl + "/admin/news/edit?id=" + saved.id, { headers: { cookie } });
+  assert.equal(edit.status, 200);
+  assert.match(await edit.text(), /## Release notes\s+A \*\*Markdown\*\* body\./);
+
+  const publish = await fetch(app.publicUrl + "/admin/news/update", {
+    method: "POST", headers: { cookie }, redirect: "manual",
+    body: new URLSearchParams({
+      id: String(saved.id), title, summary: "Short plain text summary", content, isPublished: "on",
+    }),
+  });
+  assert.equal(publish.status, 302);
+  assert.match(publish.headers.get("location") || "", /message=updated/);
+  const publicFeed = await fetch(app.publicUrl + "/news");
+  assert.equal(publicFeed.status, 200);
+  const publicHtml = await publicFeed.text();
+  assert.ok(publicHtml.includes(html), "Public feed uses the same rendered body as preview");
 });

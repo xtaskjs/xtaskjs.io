@@ -18,6 +18,7 @@ import { UploadsService } from "../../../shared/infrastructure/http/uploads.serv
 import { SessionViewService } from "../../../auth/application/session-view.service";
 import { validateRequestData } from "../../../shared/infrastructure/http/request-validation";
 import type { News } from "../../domain/news";
+import { NEWS_MARKDOWN_LIMIT, renderNewsMarkdown } from "./news-markdown";
 
 const PAGE_SIZE = 8;
 
@@ -50,7 +51,7 @@ const adminNewsEditQuerySchema = z.object({
 const createNewsBodySchema = z.object({
   title: z.preprocess(trimString, z.string().min(1)),
   summary: z.preprocess(trimString, z.string().min(1)),
-  content: z.preprocess(trimString, z.string().min(1)),
+  content: z.string().max(NEWS_MARKDOWN_LIMIT).refine((value) => value.trim().length > 0),
   isPublished: z.preprocess((value) => parseBooleanValue(value), z.boolean()).optional(),
 });
 
@@ -124,8 +125,19 @@ export class AdminNewsController {
       titleKey: "admin.news.form.createMetaTitle",
       viewer: await this.sessionViewService.getViewer(req, res),
       action: "/admin/news",
-      news: { title: "", summary: "", content: "", isPublished: true },
+      news: { title: "", summary: "", content: "", isPublished: false },
     });
+  }
+
+  @Post("/preview")
+  preview(@Req() req: Request, @Res() res: Response): void {
+    res.set("Cache-Control", "no-store");
+    const content: unknown = req.body?.content;
+    if (typeof content !== "string" || content.length > NEWS_MARKDOWN_LIMIT) {
+      res.status(400).json({ error: "Invalid news content" });
+      return;
+    }
+    res.json({ html: renderNewsMarkdown(content) });
   }
 
   @Post("/")
@@ -133,7 +145,7 @@ export class AdminNewsController {
     const body = await validateRequestData(createNewsBodySchema, req.body);
     const title = normalizeText(body.title);
     const summary = normalizeText(body.summary);
-    const content = normalizeText(body.content);
+    const content = body.content;
     const isPublished = parseBooleanValue(body.isPublished);
 
     if (!title || !summary || !content) {
@@ -181,7 +193,7 @@ export class AdminNewsController {
     const { id } = body;
     const title = normalizeText(body.title);
     const summary = normalizeText(body.summary);
-    const content = normalizeText(body.content);
+    const content = body.content;
     const isPublished = parseBooleanValue(body.isPublished);
 
     if (!title || !summary || !content) {
