@@ -189,8 +189,48 @@
     });
   };
 
+  // Floating "back to top" button: only shown on long pages, once the reader has scrolled
+  // past the first screen. Hidden buttons use visibility: hidden, so they are not focusable.
+  const initBackToTop = () => {
+    const button = document.querySelector("[data-back-to-top]");
+    if (!button) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let updateScheduled = false;
+
+    const update = () => {
+      updateScheduled = false;
+      const viewportHeight = window.innerHeight;
+      const isLongPage = document.documentElement.scrollHeight > viewportHeight * 2;
+      button.classList.toggle("back-to-top-visible", isLongPage && window.scrollY > viewportHeight);
+    };
+
+    const scheduleUpdate = () => {
+      if (!updateScheduled) {
+        updateScheduled = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    button.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+      // Keep keyboard focus at the top of the page instead of on the button that is about to hide.
+      const firstLink = document.querySelector(".brand-link, a[href]");
+      if (firstLink instanceof HTMLElement) {
+        firstLink.focus({ preventScroll: true });
+      }
+    });
+
+    update();
+  };
+
   initDocsDisclosurePersistence();
   initDocsFilters();
+  initBackToTop();
 
   if (cookieConsent && cookieConsentAcceptButton && cookieConsentEssentialButton && cookieConsentCustomizeButton) {
     if (hasCookieConsentDecision()) {

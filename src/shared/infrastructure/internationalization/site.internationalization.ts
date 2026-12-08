@@ -318,6 +318,7 @@ class SiteLocaleCookieResolver {}
         themeToDark: "Switch to dark mode",
         themeToLight: "Switch to light mode",
         languageLabel: "Language",
+        backToTop: "Back to top",
       },
       cookies: {
         eyebrow: "Cookie settings",
@@ -425,6 +426,8 @@ class SiteLocaleCookieResolver {}
       },
       footer: {
         builtWith: "powered by xTaskJS",
+        createdBy: "Made by xSoftwareJS with",
+        love: "love",
         github: "Access the project on GitHub",
         adminAccess: "Admin Access",
       },
@@ -1164,6 +1167,7 @@ class EnglishSiteLocale {}
         themeToDark: "Cambiar a modo oscuro",
         themeToLight: "Cambiar a modo claro",
         languageLabel: "Idioma",
+        backToTop: "Volver arriba",
       },
       cookies: {
         eyebrow: "Configuración de cookies",
@@ -1271,6 +1275,8 @@ class EnglishSiteLocale {}
       },
       footer: {
         builtWith: "impulsado por xTaskJS",
+        createdBy: "Creado por xSoftwareJS con",
+        love: "amor",
         github: "Acceder al proyecto en GitHub",
         adminAccess: "Acceso de administración",
       },

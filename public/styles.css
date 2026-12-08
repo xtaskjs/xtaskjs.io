@@ -698,6 +698,16 @@ p {
   font-weight: 700;
 }
 
+.footer-credit {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.footer-heart {
+  color: #e0245e;
+}
+
 .news-feed {
   display: grid;
   gap: 1rem;
@@ -2593,4 +2603,70 @@ html[data-theme="dark"] .docs-reader {
   .docs-pager { grid-template-columns: minmax(0, 1fr); }
   .docs-pager-next { grid-column: 1; }
   .docs-table td:first-child { white-space: normal; }
+}
+
+/* Floating back-to-top button (shown by nav.js on long pages) */
+.back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 30;
+  width: 2.9rem;
+  height: 2.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 94, 168, 0.24);
+  background: linear-gradient(120deg, var(--logo-green), #ddedb2);
+  color: #11345e;
+  box-shadow: 0 8px 24px rgba(17, 52, 94, 0.18);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+
+.back-to-top-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.back-to-top-visible:hover {
+  transform: translateY(-2px);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--logo-blue);
+  outline-offset: 3px;
+}
+
+.back-to-top svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.cookie-consent-open .back-to-top {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .back-to-top {
+    right: 0.9rem;
+    bottom: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none;
+  }
 }
