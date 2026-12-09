@@ -10,6 +10,8 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
+  # TypeORM's glob 10 dependency has no patched release; use the patched glob 14 line.
+  typeorm>glob: 14.0.9
   # geoip-lite declares ^10.2.0; use a patched release within that compatible range.
   geoip-lite>ip-address: 10.7.7
   # tsx declares ~0.28.0; use the patched release within that compatible range.
