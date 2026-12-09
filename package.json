@@ -64,7 +64,7 @@
     "handlebars": "^4.7.10",
     "jsonwebtoken": "^9.0.2",
     "markdown-it": "^15.0.3",
-    "multer": "^2.1.1",
+    "multer": "^2.5.0",
     "nodemailer": "^10.6.4",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
