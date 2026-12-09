@@ -2,6 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+
+test("express-handlebars resolves a patched Handlebars version", () => {
+  const rendererRequire = createRequire(require.resolve("express-handlebars"));
+  const { version } = rendererRequire("handlebars/package.json") as { version: string };
+  const [major, minor, patch] = version.split(".").map(Number);
+
+  assert.ok(
+    major > 4 || (major === 4 && (minor > 7 || (minor === 7 && patch >= 10))),
+    `express-handlebars resolved vulnerable handlebars ${version}`,
+  );
+});
 
 test("createWebApplication includes the infrastructure lifecycle bootstrap module", async () => {
   const filePath = path.join(process.cwd(), "src/app/create-web-application.ts");
