@@ -12,3 +12,5 @@ onlyBuiltDependencies:
 overrides:
   # geoip-lite declares ^10.2.0; use a patched release within that compatible range.
   geoip-lite>ip-address: 10.7.7
+  # tsx declares ~0.28.0; use the patched release within that compatible range.
+  tsx>esbuild: 0.28.1
